@@ -284,7 +284,7 @@ def generate_launch_description():
         [
             DeclareLaunchArgument("namespace", default_value="taluy"),
             DeclareLaunchArgument("world", default_value="pool"),
-            DeclareLaunchArgument("gui", default_value="false"),
+            DeclareLaunchArgument("gui", default_value="true"),
             DeclareLaunchArgument("initial_z", default_value="-0.5"),
             DeclareLaunchArgument(
                 "clock_period",
