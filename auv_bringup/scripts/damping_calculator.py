@@ -5,7 +5,7 @@ damping_calculator_wrench.py
 
 Fits linear + quadratic damping from wrench-step test CSV files.
 This does not need to be a ROS node; it can live under scripts/ in a ROS
-package and run as a standalone Python executable with rosrun.
+package and run as a standalone Python executable with ros2 run.
 
 Model:
     tau = dL * nu + dQ * abs(nu) * nu + bias

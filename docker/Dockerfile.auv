@@ -1,31 +1,43 @@
-ARG BASE_IMAGE=ghcr.io/itu-auv/auv-software-jetson-base:latest
-FROM ${BASE_IMAGE}
-
-ARG HOST=desktop
+ARG CORE_IMAGE=ros:jazzy-ros-base
+FROM ${CORE_IMAGE} AS base
 
 ENV DEBIAN_FRONTEND=noninteractive \
-    DEBCONF_NONINTERACTIVE_SEEN=true \
     TZ=Etc/UTC
 
 WORKDIR /auv_ws
 
-COPY . ./src/auv_software
-
-# Install dependencies
 RUN apt-get update && \
-  apt-get install -y python3-pip && \
-  pip3 install setuptools==45.2.0 && \
-  vcs import src/ < src/auv_software/third_party.repos && \
-  touch ./src/auv_software/auv_sim/CATKIN_IGNORE && \
-  if [ "$HOST" = "tegra" ]; then \
-    rosdep install --from-paths src --ignore-src -r \
-    --skip-keys=libopencv-dev \
-    --skip-keys=cv_bridge \
-    -y; \
-  else \
-    rosdep install --from-paths src --ignore-src -r -y; \
-  fi && \
+  apt-get install -y --no-install-recommends \
+  git \
+  python3-colcon-common-extensions \
+  python3-rosdep \
+  python3-vcstool \
+  ros-jazzy-image-pipeline \
+  ros-jazzy-joint-state-publisher \
+  ros-jazzy-joy \
+  ros-jazzy-pcl-conversions \
+  ros-jazzy-pcl-ros \
+  ros-jazzy-rmw-cyclonedds-cpp \
+  ros-jazzy-robot-localization \
+  ros-jazzy-robot-state-publisher \
+  ros-jazzy-smach-ros \
+  ros-jazzy-xacro && \
   rm -rf /var/lib/apt/lists/*
 
-RUN . /opt/ros/noetic/setup.sh && \
-  catkin build -- auv_software
+FROM base AS main
+
+COPY . ./src/auv-software
+
+RUN vcs import src/auv-software < src/auv-software/third_party.repos && \
+  touch src/auv-software/auv_sim/COLCON_IGNORE \
+    src/third_party/xsens_mti_ros2_driver/src/ntrip/COLCON_IGNORE && \
+  apt-get update && \
+  rosdep update && \
+  rosdep install --from-paths src --ignore-src --rosdistro jazzy -y && \
+  rm -rf /var/lib/apt/lists/*
+
+RUN . /opt/ros/jazzy/setup.sh && \
+  colcon build --packages-up-to auv_software --cmake-args -DBUILD_TESTING=OFF && \
+  . install/setup.sh && \
+  ros2 pkg prefix auv_bringup && \
+  sed -i 's|^exec |source /auv_ws/install/setup.bash\nexec |' /ros_entrypoint.sh

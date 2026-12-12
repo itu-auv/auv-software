@@ -1,6 +1,6 @@
 /**
  * @file object_plane_fitter_node.cpp
- * @brief ROS 1 node for estimating object pose via RANSAC plane fitting
+ * @brief Node for estimating object pose via RANSAC plane fitting
  *
  * This node subscribes to depth images, camera info, and YOLO detections,
  * then uses RANSAC to fit planes to detected objects and publishes their poses.

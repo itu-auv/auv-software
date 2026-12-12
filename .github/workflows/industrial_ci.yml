@@ -7,10 +7,6 @@ on:
         description: 'Runner type'
         required: true
         type: string
-      docker_image_tag:
-        description: 'Docker image tag'
-        required: true
-        type: string
 
 jobs:
   industrial_ci:

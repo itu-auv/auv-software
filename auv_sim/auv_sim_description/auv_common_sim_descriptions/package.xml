@@ -10,8 +10,5 @@
   <exec_depend>gz_sim_vendor</exec_depend>
   <export>
     <build_type>ament_cmake</build_type>
-    <gazebo_ros gazebo_model_path="${prefix}/urdf"/>
-    <gazebo_ros plugin_path="${preffix}/lib"/>
-    <gazebo_ros gazebo_media_path="${preffix}"/>
   </export>
 </package>

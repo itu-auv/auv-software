@@ -30,5 +30,4 @@ rosidl_generate_interfaces(${PROJECT_NAME}
 # # Generate added messages and services with any dependencies listed here
 ament_export_dependencies(rosidl_default_runtime)
 
-## Declare catkin package
 ament_package()
