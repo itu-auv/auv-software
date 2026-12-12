@@ -49,8 +49,6 @@ Not done or not verified:
 ## Build and run
 
 ```bash
-docker/dev/ros2 --build          # once: podman image with Jazzy, Gazebo, dependencies
-docker/dev/ros2                  # shell in the container, workspace at /auv_ws
 vcs import src/auv-software < src/auv-software/third_party.repos
 touch src/third_party/xsens_mti_ros2_driver/src/ntrip/COLCON_IGNORE
 rosdep update
@@ -73,13 +71,28 @@ currently fail, and Python packages without tests, which return "NO TESTS RAN".
 For a simulation smoke test, check that `/clock`, `/taluy/odometry` and the camera topics publish,
 then run the `init` mission above. Add `gate` to `test_states` to exercise navigation.
 
-With Cyclone DDS, the full stack can exhaust the automatic participant indices.
-If it reports `Failed to find a free participant index`, export this in each
-container terminal before launching nodes:
+### Connecting to the vehicle
 
-```bash
-export CYCLONEDDS_URI='<CycloneDDS><Domain><Discovery><MaxAutoParticipantIndex>200</MaxAutoParticipantIndex></Discovery></Domain></CycloneDDS>'
-```
+`docker/dev/auv_ros2.sh` sets up DDS in every terminal that sources it: add it at the
+end of your (container's) `.bashrc` or `.zshrc`.
+
+| Command | This terminal |
+|---|---|
+| (new terminal) | simulation: domain 0, only this computer |
+| `auv` | the vehicle, over the tether: domain 42 |
+| `auv off` | back to simulation |
+| `auv status` | shows the mode |
+
+Give your ethernet a static address in `192.168.1.0/24`, different from the vehicle's
+`192.168.1.101` and from your router's. Plug the tether in before starting the vehicle's
+software: DDS picks its network interfaces when a node starts. Programs that are already
+open, such as RViz, keep the mode they were started in.
+
+The vehicle's own DDS settings are in `docker/vehicle`. After changing them, run
+`docker/vehicle/install.sh` on the vehicle.
+
+Both set `MaxAutoParticipantIndex` to 200. Without it, the full stack can exhaust the
+automatic participant indices (`Failed to find a free participant index`).
 
 ## How the code was ported
 

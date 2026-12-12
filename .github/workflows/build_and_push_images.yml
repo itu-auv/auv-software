@@ -101,7 +101,7 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Create manifests and push
-        run: |
+        run: |-
           for image in "$BASE_IMAGE_TAG" "$IMAGE_TAG"; do
             for tag in latest "$GITHUB_SHA"; do
               docker buildx imagetools create -t "$image:$tag" \

@@ -5,7 +5,6 @@ ITU AUV Team main software stack, on ROS 2 Jazzy and Gazebo Harmonic.
   how to port a ROS 1 branch.
 
 ```bash
-docker/dev/ros2 --build && docker/dev/ros2    # dev container (podman)
 colcon build --symlink-install
 ros2 launch auv_sim_bringup start_gazebo.launch.py gui:=true
 ```
