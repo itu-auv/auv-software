@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Vehicle DDS settings. Nodes on the Jetson talk over loopback, so the stack keeps running
+     with the tether unplugged; the tether (end0) is added when it is there, for laptops. -->
+<CycloneDDS xmlns="https://cdds.io/config">
+  <Domain Id="any">
+    <General>
+      <Interfaces>
+        <NetworkInterface name="lo" multicast="true"/>
+        <NetworkInterface name="end0" presence_required="false"/>
+      </Interfaces>
+    </General>
+    <Discovery>
+      <MaxAutoParticipantIndex>200</MaxAutoParticipantIndex>
+    </Discovery>
+    <Internal>
+      <SocketReceiveBufferSize max="8MB"/>
+    </Internal>
+  </Domain>
+</CycloneDDS>

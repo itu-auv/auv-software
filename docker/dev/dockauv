@@ -1,0 +1,64 @@
+#!/usr/bin/env bash
+# Development container for auv-software. Run it on the host:
+#   dockauv              open a terminal in the container (builds and starts it if needed)
+#   dockauv <command>    run one command in the container
+#   dockauv --build      rebuild the image, after a Dockerfile or package.xml change
+#   dockauv --stop       stop the container
+set -euo pipefail
+
+HERE=$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)
+SRC=$(cd "$HERE/../../.." && pwd)
+if [ "$(basename "$SRC")" != src ]; then
+  echo "dockauv: the repository must be in the src directory of a workspace (<workspace>/src/auv-software)" >&2
+  exit 1
+fi
+if [ "$(id -u)" = 0 ]; then
+  echo "dockauv: run it as your own user, not with sudo (your user must be in the docker group)" >&2
+  exit 1
+fi
+
+# Group of the first existing device; nothing if there is none (compose has a default).
+device_gid() {
+  local device
+  for device in "$@"; do
+    if [ -e "$device" ]; then stat -c %g "$device"; return; fi
+  done
+}
+
+LOCAL_UID=$(id -u)
+LOCAL_GID=$(id -g)
+LOCAL_HOSTNAME=$(uname -n)
+RENDER_GID=$(device_gid /dev/dri/renderD*)
+INPUT_GID=$(device_gid /dev/input/event*)
+X11_DIR=${XDG_CACHE_HOME:-$HOME/.cache}/auv-dev
+export LOCAL_UID LOCAL_GID LOCAL_HOSTNAME RENDER_GID INPUT_GID X11_DIR
+
+# The display's cookie file has a new path in every session; a copy at a fixed place keeps
+# the container from being recreated each time.
+mkdir -p "$X11_DIR"
+cookie=${XAUTHORITY:-$HOME/.Xauthority}
+if [ -n "${DISPLAY:-}" ] && [ -r "$cookie" ]; then
+  install -m 600 "$cookie" "$X11_DIR/Xauthority"
+fi
+
+compose=(docker compose -f "$HERE/docker-compose.yaml")
+if [ -e /proc/driver/nvidia/version ] && docker info --format '{{json .Runtimes}}' | grep -q nvidia; then
+  compose+=(-f "$HERE/docker-compose.nvidia.yaml")
+fi
+
+case "${1:-}" in
+  --build) exec "${compose[@]}" build --pull ;;
+  --stop) exec "${compose[@]}" stop ;;
+  -h | --help) sed -n '2,6s/^# \{0,1\}//p' "${BASH_SOURCE[0]}"; exit ;;
+esac
+
+docker image inspect auv-ros2-dev >/dev/null 2>&1 || "${compose[@]}" build
+"${compose[@]}" --progress quiet up -d
+
+options=(-e DISPLAY="${DISPLAY:-}")
+[ -t 0 ] && [ -t 1 ] || options+=(-T)
+if [ $# -eq 0 ]; then
+  exec "${compose[@]}" exec "${options[@]}" dev zsh
+fi
+# an interactive shell, so the command gets the same ROS setup as a terminal
+exec "${compose[@]}" exec "${options[@]}" dev zsh -ic '"$@"' zsh "$@"
