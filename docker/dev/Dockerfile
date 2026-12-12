@@ -48,12 +48,13 @@ RUN git clone --depth=1 https://github.com/ohmyzsh/ohmyzsh.git ~/.oh-my-zsh && \
       ~/.oh-my-zsh/custom/plugins/zsh-autosuggestions && \
     git clone --depth=1 https://github.com/zsh-users/zsh-syntax-highlighting.git \
       ~/.oh-my-zsh/custom/plugins/zsh-syntax-highlighting && \
+    echo 'umask 022' | tee ~/.zshrc >> ~/.bashrc && \
     printf '%s\n' \
       'export ZSH="$HOME/.oh-my-zsh"' \
       'ZSH_THEME="robbyrussell"' \
       'zstyle ":omz:update" mode disabled' \
       'plugins=(git zsh-autosuggestions zsh-syntax-highlighting)' \
-      'source "$ZSH/oh-my-zsh.sh"' > ~/.zshrc && \
+      'source "$ZSH/oh-my-zsh.sh"' >> ~/.zshrc && \
     for shell in bash zsh; do printf '%s\n' \
       "source /opt/ros/jazzy/setup.$shell" \
       "[ -f /auv_ws/install/setup.$shell ] && source /auv_ws/install/setup.$shell" \
