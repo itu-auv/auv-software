@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 
-import rclpy
 from auv_common_lib.ros import service_client, get_node, ROSException
 from PyQt5.QtWidgets import (
     QWidget,
@@ -14,7 +13,6 @@ from PyQt5.QtWidgets import (
     QMessageBox,
 )
 from PyQt5.QtCore import Qt
-from std_msgs.msg import Bool
 from std_srvs.srv import Empty, Trigger, SetBool
 from auv_msgs.srv import SetDepth
 

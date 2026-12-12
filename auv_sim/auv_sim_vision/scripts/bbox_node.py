@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 
-import rclpy
 from auv_sim_vision.bbox import SimBboxNode
 
 

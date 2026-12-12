@@ -14,7 +14,7 @@ import numpy as np
 import yaml
 from sensor_msgs.msg import Imu
 from nav_msgs.msg import Odometry
-from geometry_msgs.msg import Quaternion, Vector3
+from geometry_msgs.msg import Quaternion
 from auv_msgs.srv import CalibrateIMU
 
 HIGH_COVARIANCE = 1e6

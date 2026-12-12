@@ -2,9 +2,7 @@ from auv_smach.tf_utils import get_tf_buffer, get_base_link
 from .initialize import *
 import smach
 import smach_ros
-import rclpy
 from auv_common_lib.ros import get_param, get_node
-import tf2_ros
 from std_srvs.srv import Trigger, SetBool
 from auv_navigation.path_planning.path_planners import PathPlanners
 from auv_smach.common import (
@@ -14,7 +12,6 @@ from auv_smach.common import (
     AlignFrame,
     DynamicPathState,
     SetDetectionFocusState,
-    LookAroundState,
 )
 
 from std_srvs.srv import SetBool

@@ -2,7 +2,6 @@ from auv_smach.tf_utils import get_tf_buffer, get_base_link
 from .initialize import *
 import smach
 import smach_ros
-import rclpy
 from auv_common_lib.ros import get_param, service_client, get_node, Rate
 from rclpy.duration import Duration
 from std_srvs.srv import SetBool
@@ -10,7 +9,6 @@ import tf2_ros
 from auv_common_lib.transform import lookup_fresh_transform
 
 from auv_smach.common import (
-    SetAlignControllerTargetState,
     CancelAlignControllerState,
     SetDepthState,
     SearchForPropState,
@@ -18,7 +16,6 @@ from auv_smach.common import (
     SetDetectionState,
     DynamicPathState,
     SetDetectionFocusState,
-    DropBallState,
     SetDetectionState,
     SetDetectionFocusBottomState,
     DynamicPathWithTransformCheck,
@@ -26,7 +23,6 @@ from auv_smach.common import (
 )
 
 from auv_smach.initialize import DelayState
-from auv_smach.acoustic import AcousticTransmitter
 from std_msgs.msg import Float32
 
 

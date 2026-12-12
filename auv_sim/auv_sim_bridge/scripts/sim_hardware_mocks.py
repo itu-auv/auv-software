@@ -14,7 +14,6 @@ from auv_common_lib import ros
 import tf_transformations as tft
 from rclpy.node import Node
 from rclpy.time import Time
-from rclpy.duration import Duration
 from rclpy.executors import MultiThreadedExecutor
 from rclpy.callback_groups import ReentrantCallbackGroup
 from ament_index_python.packages import get_package_share_directory

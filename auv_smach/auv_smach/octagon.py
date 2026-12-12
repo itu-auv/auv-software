@@ -7,12 +7,8 @@ import smach_ros
 from auv_smach.tf_utils import get_base_link, get_tf_buffer
 from auv_common_lib.transform import lookup_fresh_transform
 from auv_smach.common import (
-    NavigateToFrameState,
-    SetAlignControllerTargetState,
-    CancelAlignControllerState,
     SetDepthState,
     SetDetectionFocusState,
-    SetDetectionFocusBottomState,
     DynamicPathState,
     DynamicPathWithTransformCheck,
     CheckForTransformState,
@@ -23,8 +19,7 @@ from auv_smach.common import (
     GravityZEnable,
 )
 from auv_smach.initialize import DelayState
-from auv_smach.acoustic import AcousticTransmitter
-from std_srvs.srv import Trigger, SetBool
+from std_srvs.srv import SetBool
 from std_msgs.msg import String, UInt16
 import tf2_ros
 
@@ -148,34 +143,6 @@ class CheckBottleLinkState(smach.State):
             f"[CheckBottleLinkState] Timeout: '{self.target_frame}' transform not found after {self.timeout.nanoseconds / 1e9} seconds."
         )
         return "aborted"
-
-
-class MoveGripperServiceState(smach_ros.ServiceState):
-    def __init__(self):
-        from std_srvs.srv import Trigger
-
-        smach_ros.ServiceState.__init__(
-            self,
-            get_node(),
-            "actuators/gripper/close",
-            Trigger,
-            request=Trigger.Request(),
-            response_slots=[],
-        )
-
-
-class OpenGripperServiceState(smach_ros.ServiceState):
-    def __init__(self):
-        from std_srvs.srv import Trigger
-
-        smach_ros.ServiceState.__init__(
-            self,
-            get_node(),
-            "actuators/gripper/open",
-            Trigger,
-            request=Trigger.Request(),
-            response_slots=[],
-        )
 
 
 class OctagonFramePublisherServiceState(smach_ros.ServiceState):

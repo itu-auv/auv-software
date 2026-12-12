@@ -1,14 +1,10 @@
 import smach
-import rclpy
 from auv_common_lib.ros import get_node
 from std_srvs.srv import SetBool
 from .initialize import *
 import smach_ros
 from auv_smach.tf_utils import get_base_link
-from auv_smach.common import (
-    AlignFrame,
-    SetDepthState,
-)
+from auv_smach.common import AlignFrame
 
 
 class RescueCoinFlipServiceEnableState(smach_ros.ServiceState):

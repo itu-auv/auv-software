@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 
 import math
-import rclpy
 from auv_common_lib.ros import get_node
 from rclpy.duration import Duration
 from geometry_msgs.msg import (

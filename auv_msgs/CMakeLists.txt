@@ -11,10 +11,7 @@ find_package(std_msgs REQUIRED)
 rosidl_generate_interfaces(${PROJECT_NAME}
   "action/FollowPath.action"
   "msg/ObjectPose.msg"
-  "msg/Keypoint.msg"
-  "msg/KeypointResult.msg"
   "msg/PropsYaw.msg"
-  "msg/SegmentMeasurement.msg"
   "msg/TDOA.msg"
   "msg/WaypointPath.msg"
   "srv/AlignFrameController.srv"
@@ -25,7 +22,6 @@ rosidl_generate_interfaces(${PROJECT_NAME}
   "srv/SetObjectTransform.srv"
   "srv/SetPremap.srv"
   "srv/SetDetectionFocus.srv"
-  "srv/SpawnDebugCube.srv"
   "srv/SetDampingTarget.srv"
   "srv/SetWaypoint.srv"
   DEPENDENCIES geometry_msgs nav_msgs std_msgs

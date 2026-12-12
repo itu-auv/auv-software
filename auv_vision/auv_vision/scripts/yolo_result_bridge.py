@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 
-import rclpy
 from auv_common_lib import ros
 from rclpy.node import Node
 from ultralytics_ros.msg import YoloResult

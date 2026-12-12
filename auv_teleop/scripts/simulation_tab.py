@@ -10,9 +10,7 @@ from PyQt5.QtWidgets import (
 )
 from PyQt5.QtCore import Qt
 import subprocess
-import rclpy
 from auv_common_lib.ros import get_node, sim_time_arg
-from std_msgs.msg import Bool
 
 
 class SimulationTab(QWidget):

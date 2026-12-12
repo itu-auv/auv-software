@@ -4,7 +4,6 @@
 
 import os
 
-import rclpy
 from auv_common_lib import ros
 from auv_common_lib.ros import get_param, latched_qos, get_node, init_node
 from ament_index_python.packages import get_package_share_directory

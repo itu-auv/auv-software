@@ -13,7 +13,6 @@ from auv_control.control_clients import (
     log,
     log_throttle,
     parameter,
-    init_ros,
 )
 import tf2_ros
 from nav_msgs.msg import Odometry

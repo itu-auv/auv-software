@@ -1,23 +1,13 @@
 #!/usr/bin/env python3
 
-import math
-import rclpy
 from auv_common_lib.ros import get_node
-from geometry_msgs.msg import (
-    PointStamped,
-    TransformStamped,
-    Vector3,
-    Quaternion,
-)
 from ultralytics_ros.msg import YoloResult
 from auv_msgs.msg import PropsYaw
-import tf2_ros
 import tf2_geometry_msgs
 from utils.detection_utils import (
     check_inside_image,
     calculate_angles_and_offsets,
     transform_to_odom_and_publish,
-    calculate_intersection_with_plane,
 )
 
 

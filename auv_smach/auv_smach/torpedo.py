@@ -21,7 +21,6 @@ from auv_smach.common import (
     GravityZEnable,
 )
 from auv_smach.initialize import DelayState
-from auv_smach.acoustic import AcousticTransmitter
 
 
 TORPEDO_PRIORITY_REALSENSE = "realsense"

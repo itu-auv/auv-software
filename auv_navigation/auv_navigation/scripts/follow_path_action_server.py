@@ -7,7 +7,6 @@ from rclpy.callback_groups import ReentrantCallbackGroup
 from rclpy.node import Node
 from auv_common_lib import ros
 import tf2_ros
-from typing import List, Optional
 
 from nav_msgs.msg import Path
 from auv_msgs.action import FollowPath

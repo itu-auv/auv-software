@@ -45,7 +45,6 @@ class BatteryMonitorNode(Node):
         self.voltage_print_timer = self.create_timer(
             self.print_interval, self.print_voltage_callback
         )
-        # self.timeout_check_timer = rospy.Timer(rospy.Duration(0.1), self.check_timeout_and_low_voltage_callback)
 
         self.get_logger().info(
             "Power Monitor Node started with voltage threshold: {:.2f}".format(

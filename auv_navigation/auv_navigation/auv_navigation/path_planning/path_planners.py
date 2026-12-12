@@ -1,12 +1,9 @@
 #!/usr/bin/env python3
-import rclpy
 from rclpy.duration import Duration
 from auv_common_lib.ros import get_param
 import tf2_ros
 import tf_transformations
-import numpy as np
 from nav_msgs.msg import Path
-from geometry_msgs.msg import PoseStamped
 from typing import Optional, List
 from .path_planning_helpers import PathPlanningHelper
 from auv_navigation.follow_path_action.follow_path_helpers import combine_segments

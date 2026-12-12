@@ -16,7 +16,7 @@ from auv_common_lib.transform import lookup_fresh_transform
 from std_srvs.srv import Trigger, SetBool
 from auv_msgs.srv import AlignFrameController
 from std_msgs.msg import Bool
-from geometry_msgs.msg import TransformStamped, PoseStamped
+from geometry_msgs.msg import TransformStamped
 from auv_msgs.action import FollowPath
 
 from auv_msgs.srv import (

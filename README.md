@@ -3,7 +3,6 @@ ITU AUV Team main software stack, on ROS 2 Jazzy and Gazebo Harmonic.
 
 - [ROS2_PORT.md](ROS2_PORT.md): state of the ROS 2 port, how to build and run it, and
   how to port a ROS 1 branch.
-- [BUGS.md](BUGS.md): bugs found during the port and left for separate fixes.
 
 ```bash
 docker/dev/ros2 --build && docker/dev/ros2    # dev container (podman)

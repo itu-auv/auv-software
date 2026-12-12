@@ -431,25 +431,6 @@ objects:
       args: [0.3048, 0.3048, 0]
     render_mask: true
 
-  # TAC valve station - two valves inside one model
-  - class_id: 12
-    name: valve
-    cameras: [front]
-    gazebo_model: tac_valve
-    offset: [0.560, 0.555, 1.4205]
-    boundary:
-      shape: circle
-      args: [0, 0.12, 0.12]
-
-  - class_id: 5
-    name: valve
-    cameras: [bottom]
-    gazebo_model: tac_valve
-    offset: [0.0185, 0.518, 0.930]
-    boundary:
-      shape: circle
-      args: [0.12, 0.12, 0]
-
   # Segmentation objects (mesh-based)
   - class_id: 1
     name: electric

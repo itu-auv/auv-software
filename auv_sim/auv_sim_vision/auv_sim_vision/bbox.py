@@ -19,7 +19,6 @@ Topics published:
 
 import os
 import threading
-import rclpy
 from auv_common_lib import ros
 from auv_common_lib.ros import get_param, get_node, init_node
 from rclpy.duration import Duration

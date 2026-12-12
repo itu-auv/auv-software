@@ -6,7 +6,6 @@ from rclpy.duration import Duration
 from std_srvs.srv import SetBool
 from std_srvs.srv import Empty
 from std_srvs.srv import Trigger
-from robot_localization.srv import SetPose
 from auv_msgs.srv import SetObjectTransform
 from std_msgs.msg import Bool
 from auv_smach.tf_utils import get_base_link
@@ -15,8 +14,6 @@ from auv_smach.common import (
     ClearObjectMapState,
     ClearKDEMapState,
 )
-from typing import Optional, Literal
-from dataclasses import dataclass
 from auv_smach.common import SetDetectionFocusState, SetDetectionState
 
 
@@ -91,20 +88,6 @@ class OdometryEnableState(smach_ros.ServiceState):
             "localization_enable",
             Empty,
             request=Empty.Request(),
-        )
-
-
-class ResetOdometryPoseState(smach_ros.ServiceState):
-    def __init__(self):
-        initial_pose_request = SetPose.Request()
-        initial_pose_request.pose.pose.pose.orientation.w = 1.0
-
-        smach_ros.ServiceState.__init__(
-            self,
-            get_node(),
-            "set_pose",
-            SetPose,
-            request=initial_pose_request,
         )
 
 

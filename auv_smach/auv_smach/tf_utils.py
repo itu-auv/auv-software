@@ -1,4 +1,3 @@
-import rclpy
 from auv_common_lib.ros import get_param, has_param, get_node
 from rclpy.duration import Duration
 import tf2_ros

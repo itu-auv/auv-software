@@ -14,7 +14,6 @@ from std_msgs.msg import Float32
 from auv_common_lib.transform import lookup_fresh_transform
 from auv_smach.common import (
     AlignFrame,
-    CancelAlignControllerState,
     DynamicPathState,
     SetDepthState,
     SearchForPropState,

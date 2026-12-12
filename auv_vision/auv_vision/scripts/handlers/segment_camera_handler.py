@@ -4,7 +4,6 @@ from tf2_geometry_msgs import tf2_geometry_msgs
 from collections import defaultdict, deque
 import re
 
-import rclpy
 from auv_common_lib.ros import get_param, get_node
 from rclpy.duration import Duration
 import cv2

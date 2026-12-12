@@ -2,7 +2,6 @@
 
 """Relay Gazebo depth data through the Depth Anything ROS interface."""
 
-import rclpy
 from auv_common_lib import ros
 from auv_common_lib.ros import get_param, latched_qos, get_node, init_node
 from sensor_msgs.msg import CameraInfo, Image

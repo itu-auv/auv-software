@@ -3,7 +3,6 @@
 import os
 import sys
 import importlib
-import rclpy
 from auv_common_lib.ros import get_param, latched_qos, service_client
 from auv_common_lib import ros
 from rclpy.node import Node

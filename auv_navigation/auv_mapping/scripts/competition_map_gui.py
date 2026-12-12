@@ -8,13 +8,7 @@ import yaml
 import threading
 import rclpy
 from auv_common_lib import ros
-from auv_common_lib.ros import (
-    ServiceUnavailable,
-    get_param,
-    service_client,
-    wait_for_service,
-)
-from geometry_msgs.msg import Pose
+from auv_common_lib.ros import get_param, service_client, wait_for_service
 from tf_transformations import euler_from_quaternion, quaternion_from_euler
 from auv_msgs.msg import ObjectPose
 from auv_msgs.srv import SetPremap

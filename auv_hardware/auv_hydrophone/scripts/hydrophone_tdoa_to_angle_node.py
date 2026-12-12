@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 
 import numpy as np
-import rclpy
 from auv_common_lib import ros
 from auv_common_lib.ros import get_param
 from rclpy.node import Node

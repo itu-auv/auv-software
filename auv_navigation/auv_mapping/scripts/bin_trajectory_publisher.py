@@ -2,7 +2,6 @@
 
 import numpy as np
 
-from typing import Tuple
 import rclpy
 from auv_common_lib.ros import get_param, service_client, Rate
 from auv_common_lib import ros

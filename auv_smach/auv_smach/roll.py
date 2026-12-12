@@ -5,7 +5,6 @@ from rclpy.duration import Duration
 from rclpy.exceptions import ROSInterruptException
 from std_srvs.srv import SetBool
 from geometry_msgs.msg import WrenchStamped
-from std_msgs.msg import Bool
 from nav_msgs.msg import Odometry
 from tf_transformations import euler_from_quaternion
 from .initialize import *
@@ -13,17 +12,14 @@ import smach_ros
 import math
 from auv_smach.tf_utils import get_base_link
 from auv_smach.common import (
-    SetAlignControllerTargetState,
     CancelAlignControllerState,
     ClearObjectMapState,
-    AlignFrame,
     RotationState,
     SearchForPropState,
     SetDepthState,
 )
 from nav_msgs.msg import Odometry
 from geometry_msgs.msg import WrenchStamped
-from std_msgs.msg import Bool
 
 
 class DvlOdometryServiceEnableState(smach_ros.ServiceState):

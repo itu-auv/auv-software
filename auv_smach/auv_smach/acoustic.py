@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 
-import rclpy
 from auv_common_lib.ros import latched_qos, get_node, ROSException, Rate
 from rclpy.duration import Duration
 from rclpy.exceptions import ROSInterruptException

@@ -5,8 +5,6 @@ import math
 import threading
 
 import cv2
-import numpy as np
-import rclpy
 from auv_common_lib.ros import get_param
 from auv_common_lib import ros
 from rclpy.node import Node

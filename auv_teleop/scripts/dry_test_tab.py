@@ -9,11 +9,9 @@ from PyQt5.QtWidgets import (
     QGridLayout,
     QCheckBox,
     QLabel,
-    QMessageBox,
-    QApplication,
     QHBoxLayout,
 )
-from PyQt5.QtCore import QThread, pyqtSignal, QTimer, Qt
+from PyQt5.QtCore import QThread, pyqtSignal, QTimer
 from PyQt5.QtGui import QFont
 import subprocess
 import rclpy

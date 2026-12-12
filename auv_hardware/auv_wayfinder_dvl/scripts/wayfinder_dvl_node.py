@@ -2,7 +2,6 @@
 import datetime
 
 import dvl.dvl
-import rclpy
 from auv_common_lib.ros import get_param, Rate
 from auv_common_lib import ros
 from rclpy.node import Node

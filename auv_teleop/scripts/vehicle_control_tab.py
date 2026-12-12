@@ -17,7 +17,6 @@ from auv_common_lib.ros import get_node, Rate, sim_time_arg
 from geometry_msgs.msg import Twist
 from std_msgs.msg import Bool
 import threading
-import time
 
 
 class VehicleControlTab(QWidget):

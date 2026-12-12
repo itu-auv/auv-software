@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 
 import os
-import time
 import rclpy
 from auv_common_lib.ros import get_param, Rate
 from auv_common_lib import ros

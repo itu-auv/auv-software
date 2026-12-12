@@ -1,16 +1,9 @@
 #!/usr/bin/env python3
 
 import math
-import rclpy
 from auv_common_lib.ros import get_node
 from rclpy.duration import Duration
-from geometry_msgs.msg import (
-    PointStamped,
-    PoseStamped,
-    TransformStamped,
-    Vector3,
-    Quaternion,
-)
+from geometry_msgs.msg import PointStamped, PoseStamped
 from ultralytics_ros.msg import YoloResult
 import tf2_ros
 import tf2_geometry_msgs

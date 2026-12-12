@@ -4,7 +4,6 @@ import math
 
 import cv2
 import numpy as np
-import rclpy
 from auv_common_lib.ros import get_node
 from sensor_msgs.msg import CompressedImage
 
@@ -224,87 +223,6 @@ def findposes_circle(
         cv2.circle(vis, center, 4, debug_color, -1)
 
     return result
-
-
-def publish_debug_image(
-    publisher,
-    header,
-    prop_name,
-    geometry,
-    bbox_center=None,
-    bridge=None,
-):
-    if publisher is None or geometry is None:
-        return
-
-    debug_image = geometry.get("debug_image")
-    if debug_image is None:
-        return
-
-    vis = debug_image.copy()
-    debug_color = get_segment_debug_color(prop_name)
-
-    center = geometry.get("center")
-    if center is not None:
-        cv2.circle(
-            vis,
-            (int(round(center[0])), int(round(center[1]))),
-            6,
-            debug_color,
-            -1,
-        )
-
-    if bbox_center is not None:
-        cv2.circle(
-            vis,
-            (int(round(bbox_center.x)), int(round(bbox_center.y))),
-            5,
-            debug_color,
-            -1,
-        )
-        cv2.putText(
-            vis,
-            "bbox center",
-            (8, max(70, vis.shape[0] - 14)),
-            cv2.FONT_HERSHEY_SIMPLEX,
-            0.5,
-            debug_color,
-            1,
-            cv2.LINE_AA,
-        )
-
-    cv2.putText(
-        vis,
-        prop_name,
-        (8, max(24, vis.shape[0] - 36)),
-        cv2.FONT_HERSHEY_SIMPLEX,
-        0.6,
-        debug_color,
-        2,
-        cv2.LINE_AA,
-    )
-
-    metrics = _geometry_metric_lines(geometry)
-    for i, line in enumerate(metrics):
-        cv2.putText(
-            vis,
-            line,
-            (8, 22 + i * 22),
-            cv2.FONT_HERSHEY_SIMPLEX,
-            0.6,
-            debug_color,
-            2,
-            cv2.LINE_AA,
-        )
-
-    try:
-        out_msg = _cv2_to_compressed_msg(vis, header)
-        publisher.publish(out_msg)
-    except Exception as e:
-        get_node().get_logger().warning(
-            f"Failed to publish compressed segment pose debug image: {e}",
-            throttle_duration_sec=5.0,
-        )
 
 
 def publish_merged_debug_image(publisher, header, debug_items, bridge=None):

@@ -11,7 +11,6 @@ the strongest spatial clusters for each object class. Publishes:
 import threading
 import os
 import sys
-import rclpy
 from auv_common_lib.ros import get_param, service_client
 from auv_common_lib import ros
 from rclpy.node import Node
@@ -218,11 +217,6 @@ class KdeObjectMapper(Node):
                     )
                 )
                 if dist > self.premap_max_distance:
-                    # rospy.logwarn_throttle(
-                    #     5.0,
-                    #     f"KDE: Rejected incoming point for {class_name} at ({msg.point.x:.2f}, {msg.point.y:.2f}) "
-                    #     f"due to distance {dist:.2f}m > limit {self.premap_max_distance:.2f}m",
-                    # )
                     return
 
             buf = self.point_buffers[class_name]

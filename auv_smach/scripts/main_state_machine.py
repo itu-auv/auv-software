@@ -5,7 +5,6 @@ from auv_common_lib.ros import get_param, get_node, wait_for_message, ROSExcepti
 from auv_common_lib import ros
 from rclpy.duration import Duration
 import smach
-import auv_smach
 import math
 from auv_smach.initialize import InitializeState
 from auv_smach.gate import NavigateThroughGateState
@@ -18,7 +17,6 @@ from auv_smach.return_home import NavigateReturnThroughGateState
 from auv_smach.acoustic import AcousticTransmitter, AcousticReceiver
 from auv_smach.waypoints import DynamicPathExecutionState
 from std_msgs.msg import Bool
-import threading
 from auv_common_lib.reconfigure import Client
 from std_msgs.msg import String
 import json

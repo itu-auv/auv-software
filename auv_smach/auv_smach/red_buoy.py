@@ -1,16 +1,10 @@
 from auv_smach.tf_utils import get_tf_buffer, get_base_link
 from .initialize import *
 import smach
-import smach_ros
-import rclpy
-from auv_common_lib.ros import get_param, service_client, get_node, Rate
+from auv_common_lib.ros import service_client, get_node, Rate
 from rclpy.duration import Duration
 from rclpy.time import Time
-from std_srvs.srv import SetBool
-from std_srvs.srv import Trigger
-from robot_localization.srv import SetPose
-from auv_msgs.srv import SetObjectTransform, AlignFrameController
-from std_msgs.msg import Bool
+from auv_msgs.srv import SetObjectTransform
 from geometry_msgs.msg import TransformStamped, PointStamped
 import tf2_ros
 import numpy as np
@@ -20,7 +14,6 @@ import tf2_geometry_msgs
 from auv_smach.common import (
     NavigateToFrameState,
     SetAlignControllerTargetState,
-    CancelAlignControllerState,
     SetDepthState,
     SearchForPropState,
 )
@@ -162,11 +155,6 @@ class SetRedBuoyRotationStartFrame(smach.State):
             # Calculate the orientation so the X-axis faces the center_frame
             facing_angle = initial_angle + np.pi  # Facing towards the center
             quaternion = transformations.quaternion_from_euler(0, 0, facing_angle)
-
-            # Lookup the transform from odom to center_frame
-            # odom_to_center_transform = self.tf_buffer.lookup_transform(
-            #     "odom", self.center_frame, Time(), rospy.Duration(1.0)
-            # )
 
             # Convert the calculated position to a PointStamped in the center_frame
             point_in_center_frame = PointStamped()

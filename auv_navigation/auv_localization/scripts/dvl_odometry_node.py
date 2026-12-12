@@ -11,10 +11,7 @@ from std_msgs.msg import Bool
 from std_srvs.srv import SetBool
 from nav_msgs.msg import Odometry
 import numpy as np
-import yaml
-import math
 import message_filters
-import time
 from types import SimpleNamespace
 import tf_transformations
 
@@ -363,7 +360,6 @@ class DvlToOdom(Node):
         self.last_model_update = current_time
 
         if is_valid_msg.data:
-            # rospy.loginfo_throttle(1.0, "Using valid DVL measurements for velocity")
             rotated_vector = self.transform_vector(
                 [velocity_msg.linear.x, velocity_msg.linear.y, velocity_msg.linear.z]
             )

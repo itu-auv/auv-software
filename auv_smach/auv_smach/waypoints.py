@@ -1,5 +1,4 @@
 import smach
-import rclpy
 from auv_common_lib.ros import get_param, get_node
 
 from auv_smach.common import (

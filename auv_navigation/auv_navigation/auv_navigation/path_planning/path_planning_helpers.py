@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-import rclpy
 from rclpy.duration import Duration
 from rclpy.time import Time
 import tf2_ros
@@ -8,12 +7,7 @@ import numpy as np
 
 # ROS message imports
 from nav_msgs.msg import Path
-from geometry_msgs.msg import (
-    PoseStamped,
-    Point,
-    Quaternion,
-    Vector3,
-)
+from geometry_msgs.msg import PoseStamped, Point, Vector3
 from std_msgs.msg import Header
 from typing import Tuple, List
 

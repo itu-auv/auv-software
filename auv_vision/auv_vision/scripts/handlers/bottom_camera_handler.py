@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 
-import rclpy
 from auv_common_lib.ros import get_node
 from ultralytics_ros.msg import YoloResult
 from auv_msgs.msg import PropsYaw
@@ -8,7 +7,6 @@ from utils.detection_utils import (
     check_inside_image,
     calculate_angles_and_offsets,
     transform_to_odom_and_publish,
-    check_inside_image_bottom,
     check_inside_image_bottom_bin,
 )
 

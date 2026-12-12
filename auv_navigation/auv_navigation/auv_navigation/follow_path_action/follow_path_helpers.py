@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 
 import numpy as np
-import rclpy
 from rclpy.duration import Duration
 from rclpy.time import Time
 from nav_msgs.msg import Path
