@@ -23,6 +23,7 @@
   <exec_depend>tf_transformations</exec_depend>
   <exec_depend>ultralytics_ros</exec_depend>
   <exec_depend>vision_msgs</exec_depend>
+  <test_depend>python3-pytest</test_depend>
   <export>
     <build_type>ament_python</build_type>
   </export>

@@ -25,6 +25,7 @@ setup(
     packages=[],
     data_files=data_files,
     install_requires=["setuptools"],
+    extras_require={"test": ["pytest"]},
     zip_safe=True,
     maintainer="Batuhan Ozer",
     maintainer_email="batuhanozer52@gmail.com",
