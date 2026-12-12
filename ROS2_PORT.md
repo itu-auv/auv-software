@@ -73,8 +73,8 @@ then run the `init` mission above. Add `gate` to `test_states` to exercise navig
 
 ### Connecting to the vehicle
 
-`docker/dev/auv_ros2.sh` sets up DDS in every terminal that sources it: add it at the
-end of your (container's) `.bashrc` or `.zshrc`.
+`docker/dev/auv_ros2.sh` sets up DDS in every terminal of the development container
+(README.md); elsewhere, source it at the end of your `.bashrc` or `.zshrc`.
 
 | Command | This terminal |
 |---|---|

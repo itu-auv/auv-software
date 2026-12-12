@@ -1,0 +1,6 @@
+# Added by dockauv on computers with the NVIDIA driver and container toolkit.
+services:
+  dev:
+    gpus: all
+    environment:
+      NVIDIA_DRIVER_CAPABILITIES: all

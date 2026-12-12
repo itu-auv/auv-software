@@ -1,0 +1,39 @@
+# Started by the dockauv script next to this file, which fills in the variables.
+name: auv-ros2-dev
+
+services:
+  dev:
+    image: auv-ros2-dev
+    build:
+      context: ../..
+      dockerfile: docker/dev/Dockerfile
+      args:
+        USER_UID: "${LOCAL_UID:-1000}"
+        USER_GID: "${LOCAL_GID:-1000}"
+        TORCH_INDEX_URL: "${TORCH_INDEX_URL:-https://download.pytorch.org/whl/cpu}"
+    container_name: auv-ros2-dev
+    # X11 cookies are stored under the host's name
+    hostname: "${LOCAL_HOSTNAME:-auv-ros2-dev}"
+    network_mode: host
+    ipc: host
+    init: true
+    cap_add:
+      - SYS_PTRACE
+    environment:
+      XAUTHORITY: /tmp/auv-x11/Xauthority
+      QT_X11_NO_MITSHM: "1"
+    volumes:
+      - "../../../..:/auv_ws"
+      - ".:/opt/auv-dev:ro"
+      - "/tmp/.X11-unix:/tmp/.X11-unix"
+      - "${X11_DIR:-/tmp/auv-x11}:/tmp/auv-x11:ro"
+      - "/dev/dri:/dev/dri"
+      - "/dev/input:/dev/input"
+    # Intel/AMD graphics and joysticks, also ones plugged in later
+    device_cgroup_rules:
+      - "c 226:* rwm"
+      - "c 13:* rwm"
+    # the defaults are unused ids: compose refuses the same group twice
+    group_add:
+      - "${RENDER_GID:-64001}"
+      - "${INPUT_GID:-64002}"
