@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  DINOv3 reference segmentation for one camera.
+  References are made with dino_reference_gui.py (see config/dino_references/README.md).
+  Example:
+    ros2 launch auv_vision dino_segmentation.launch objects:="['torpedo_map']" class_ids:="[4]" enabled:=true
+-->
+<launch>
+  <arg name="namespace" default="taluy"/>
+  <arg name="camera" default="front"/>
+  <arg name="input_topic" default="cameras/cam_front/image_corrected"/>
+  <arg name="result_topic" default="/yolo_result_dino_$(var camera)"/>
+  <arg name="result_image_topic" default="/yolo_image_dino_$(var camera)"/>
+  <arg name="objects" default="['torpedo_map']"/>
+  <arg name="class_ids" default="[4]"/>
+  <arg name="reference_dir" default="$(find-pkg-share auv_vision)/config/dino_references"/>
+  <arg name="model" default=""/>
+  <arg name="device" default=""/>
+  <arg name="rate" default="10.0"/>
+  <arg name="enabled" default="false"/>
+  <arg name="threshold_offset" default="0.0"/>
+  <arg name="min_area_ratio" default="0.004"/>
+  <arg name="publish_debug_image" default="true"/>
+
+  <group>
+    <push_ros_namespace namespace="$(var namespace)"/>
+    <node pkg="auv_vision" exec="dino_segmentation_node.py" name="dino_segmentation_$(var camera)" output="screen">
+      <param name="objects" value="$(var objects)"/>
+      <param name="class_ids" value="$(var class_ids)"/>
+      <param name="reference_dir" value="$(var reference_dir)"/>
+      <param name="model" value="$(var model)"/>
+      <param name="device" value="$(var device)"/>
+      <param name="rate" value="$(var rate)"/>
+      <param name="enabled" value="$(var enabled)"/>
+      <param name="threshold_offset" value="$(var threshold_offset)"/>
+      <param name="min_area_ratio" value="$(var min_area_ratio)"/>
+      <param name="publish_debug_image" value="$(var publish_debug_image)"/>
+
+      <remap from="image_raw" to="$(var input_topic)"/>
+      <remap from="result" to="$(var result_topic)"/>
+      <remap from="result_image/compressed" to="$(var result_image_topic)/compressed"/>
+    </node>
+  </group>
+</launch>
