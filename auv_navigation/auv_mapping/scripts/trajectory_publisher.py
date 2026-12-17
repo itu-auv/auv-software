@@ -980,7 +980,9 @@ class TrajectoryPublisherNode(Node):
             return config
 
         except (OSError, ValueError, TypeError) as e:
-
+            self.get_logger().error(
+                f"Failed to load configuration: {e}"
+            )
             raise RuntimeError(
                 f"Failed to load configuration: {e}"
             ) from e
@@ -1067,6 +1069,12 @@ class TrajectoryPublisherNode(Node):
             return
 
         if not self.transform_client.service_is_ready():
+
+            self.get_logger().warning(
+                "SetObjectTransform service is not ready",
+                throttle_duration_sec=5.0
+            )
+
             return
 
         request = SetObjectTransform.Request()
@@ -1295,6 +1303,7 @@ class TrajectoryPublisherNode(Node):
 
         response.success = True
         response.message = f"{group_name} enabled: {request.data}"
+        self.get_logger().info(response.message)
 
         return response
 
