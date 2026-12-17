@@ -59,6 +59,7 @@ target_link_libraries(object_plane_fitter_node cv_bridge::cv_bridge ${geometry_m
 
 install(PROGRAMS
   scripts/trajectory_publisher.py
+  scripts/trajectory_gui.py
   scripts/gate_trajectory_publisher.py
   scripts/bin_trajectory_publisher.py
   scripts/torpedo_frame_publisher.py
