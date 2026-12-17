@@ -30,7 +30,8 @@
   <exec_depend>python3-tk</exec_depend>
   <exec_depend>tf_transformations</exec_depend>
   <exec_depend>ultralytics_ros</exec_depend>
-
+  <exec_depend>ament_index_python</exec_depend>
+  
   <export>
     <build_type>ament_cmake</build_type>
   </export>

@@ -1,0 +1,498 @@
+{
+  "schema_version": 1,
+  "world_frame": "odom",
+  "robot_frame": "taluy/base_link",
+  "groups": {
+    "gate": {
+      "rate_hz": 2.0,
+      "generators": {
+        "gate_approach": {
+          "type": "gate_trajectory",
+          "inputs": {
+            "survey_repair": "gate_survey_repair_link",
+            "search_rescue": "gate_search_rescue_link"
+          },
+          "outputs": {
+            "entrance": "gate_entrance",
+            "exit": "gate_exit",
+            "middle": "gate_middle_part"
+          },
+          "params": {
+            "default_role": "survey_repair",
+            "entrance_offset_m": 1.5,
+            "exit_offset_m": 0.5,
+            "z_down_offset_m": 0.5,
+            "parallel_shift_offset_m": 0.0,
+            "fallback_entrance_offset_m": 1.0,
+            "fallback_exit_offset_m": 1.0,
+            "min_gate_separation_m": 0.2,
+            "max_gate_separation_m": 2.5,
+            "min_vector_length_m": 0.3
+          }
+        }
+      }
+    },
+    "coin_flip": {
+      "rate_hz": 2.0,
+      "generators": {
+        "rescuer": {
+          "type": "fixed_offset",
+          "inputs": {
+            "reference": "taluy/base_link"
+          },
+          "outputs": {
+            "frame": "coin_flip_rescuer"
+          },
+          "params": {
+            "offset_m": {
+              "x": 1.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "rotation_rad": {
+              "roll": 0.0,
+              "pitch": 0.0,
+              "yaw": 0.0
+            },
+            "orientation_mode": "wall_reference"
+          }
+        }
+      }
+    },
+    "torpedo_target": {
+      "rate_hz": 20.0,
+      "generators": {
+        "approach": {
+          "type": "robot_relative",
+          "inputs": {
+            "reference": "torpedo_map_link"
+          },
+          "outputs": {
+            "frame": "torpedo_target"
+          },
+          "params": {
+            "offset_m": {
+              "x": -2.5,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "rotation_rad": {
+              "roll": 0.0,
+              "pitch": 0.0,
+              "yaw": 0.0
+            },
+            "z_source": "robot"
+          }
+        }
+      }
+    },
+    "torpedo_realsense": {
+      "rate_hz": 20.0,
+      "generators": {
+        "approach": {
+          "type": "fixed_offset",
+          "inputs": {
+            "reference": "torpedo_map_link_closest"
+          },
+          "outputs": {
+            "frame": "torpedo_target_realsense"
+          },
+          "params": {
+            "offset_m": {
+              "x": 0.0,
+              "y": 1.4,
+              "z": 0.0
+            },
+            "rotation_rad": {
+              "roll": 0.0,
+              "pitch": 0.0,
+              "yaw": -1.5707963267948966
+            },
+            "orientation_mode": "yaw_only"
+          }
+        }
+      }
+    },
+    "torpedo_hole": {
+      "rate_hz": 20.0,
+      "generators": {
+        "left": {
+          "type": "fixed_offset",
+          "inputs": {
+            "reference": "torpedo_close_hole_left_link",
+            "orientation_reference": "torpedo_target_realsense"
+          },
+          "outputs": {
+            "frame": "torpedo_left_fire_frame"
+          },
+          "params": {
+            "offset_m": {
+              "x": -0.55,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "rotation_rad": {
+              "roll": 0.0,
+              "pitch": 0.0,
+              "yaw": 0.0
+            },
+            "orientation_mode": "yaw_only"
+          }
+        },
+        "right": {
+          "type": "fixed_offset",
+          "inputs": {
+            "reference": "torpedo_close_hole_right_link",
+            "orientation_reference": "torpedo_target_realsense"
+          },
+          "outputs": {
+            "frame": "torpedo_right_fire_frame"
+          },
+          "params": {
+            "offset_m": {
+              "x": -0.55,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "rotation_rad": {
+              "roll": 0.0,
+              "pitch": 0.0,
+              "yaw": 0.0
+            },
+            "orientation_mode": "yaw_only"
+          }
+        },
+        "bottom": {
+          "type": "fixed_offset",
+          "inputs": {
+            "reference": "torpedo_close_hole_bottom_link",
+            "orientation_reference": "torpedo_target_realsense"
+          },
+          "outputs": {
+            "frame": "torpedo_bottom_fire_frame"
+          },
+          "params": {
+            "offset_m": {
+              "x": -0.55,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "rotation_rad": {
+              "roll": 0.0,
+              "pitch": 0.0,
+              "yaw": 0.0
+            },
+            "orientation_mode": "yaw_only"
+          }
+        },
+        "top": {
+          "type": "fixed_offset",
+          "inputs": {
+            "reference": "torpedo_close_hole_top_link",
+            "orientation_reference": "torpedo_target_realsense"
+          },
+          "outputs": {
+            "frame": "torpedo_top_fire_frame"
+          },
+          "params": {
+            "offset_m": {
+              "x": -0.35,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "rotation_rad": {
+              "roll": 0.0,
+              "pitch": 0.0,
+              "yaw": 0.0
+            },
+            "orientation_mode": "yaw_only"
+          }
+        }
+      }
+    },
+    "bin": {
+      "rate_hz": 5.0,
+      "generators": {
+        "approach": {
+          "type": "robot_relative",
+          "inputs": {
+            "reference": "bin_basket_front_link"
+          },
+          "outputs": {
+            "frame": "bin_close_approach"
+          },
+          "params": {
+            "offset_m": {
+              "x": -2.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "rotation_rad": {
+              "roll": 0.0,
+              "pitch": 0.0,
+              "yaw": 0.0
+            },
+            "z_source": "robot"
+          }
+        },
+        "far": {
+          "type": "robot_relative",
+          "inputs": {
+            "reference": "bin_basket_front_link"
+          },
+          "outputs": {
+            "frame": "bin_far_trial"
+          },
+          "params": {
+            "offset_m": {
+              "x": 3.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "rotation_rad": {
+              "roll": 0.0,
+              "pitch": 0.0,
+              "yaw": 0.0
+            },
+            "z_source": "robot"
+          }
+        },
+        "second_trial": {
+          "type": "robot_relative",
+          "inputs": {
+            "reference": "bin_basket_front_link"
+          },
+          "outputs": {
+            "frame": "bin_second_trial"
+          },
+          "params": {
+            "offset_m": {
+              "x": 0.0,
+              "y": -3.0,
+              "z": 0.0
+            },
+            "rotation_rad": {
+              "roll": 0.0,
+              "pitch": 0.0,
+              "yaw": 1.5707963267948966
+            },
+            "z_source": "robot"
+          }
+        },
+        "whole_estimated": {
+          "type": "robot_relative",
+          "inputs": {
+            "reference": "bin_basket_front_link"
+          },
+          "outputs": {
+            "frame": "bin_whole_estimated"
+          },
+          "params": {
+            "offset_m": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "rotation_rad": {
+              "roll": 0.0,
+              "pitch": 0.0,
+              "yaw": 0.0
+            },
+            "z_source": "robot"
+          }
+        },
+        "exit": {
+          "type": "pose_components",
+          "inputs": {
+            "position": "bin_basket_front_link",
+            "z_reference": "torpedo_target_realsense",
+            "orientation_reference": "torpedo_target_realsense",
+            "fallback_z_reference": "taluy/base_link",
+            "fallback_orientation_reference": "odom"
+          },
+          "outputs": {
+            "frame": "bin_exit"
+          },
+          "params": {
+            "orientation_mode": "full"
+          }
+        }
+      }
+    },
+    "bin_bottom_search": {
+      "rate_hz": 5.0,
+      "generators": {
+        "search": {
+          "type": "cross_pattern",
+          "inputs": {
+            "center": "bin_blood_link",
+            "fallback_center": "bin_fire_link",
+            "orientation_reference": "bin_close_approach"
+          },
+          "outputs": {
+            "front": "bin_search_front",
+            "back": "bin_search_back",
+            "left": "bin_search_left",
+            "right": "bin_search_right"
+          },
+          "params": {
+            "distance_m": 0.4,
+            "fallback_yaw_rad": 0.0
+          }
+        }
+      }
+    },
+    "octagon": {
+      "rate_hz": 10.0,
+      "generators": {
+        "middle_basket": {
+          "type": "midpoint",
+          "inputs": {
+            "first": "basket_redcross_segment_link",
+            "second": "basket_warning_segment_link",
+            "fallback": "octagon_table_segment_link"
+          },
+          "outputs": {
+            "frame": "middle_basket"
+          },
+          "params": {
+            "yaw_offset_rad": 1.5707963267948966,
+            "min_xy_distance_m": 1e-06
+          }
+        },
+        "closer": {
+          "type": "robot_relative",
+          "inputs": {
+            "reference": "octagon_link_kde"
+          },
+          "outputs": {
+            "frame": "octagon_closer_link"
+          },
+          "params": {
+            "offset_m": {
+              "x": -2.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "rotation_rad": {
+              "roll": 0.0,
+              "pitch": 0.0,
+              "yaw": 0.0
+            },
+            "z_source": "robot"
+          }
+        },
+        "further": {
+          "type": "robot_relative",
+          "inputs": {
+            "reference": "octagon_link_kde"
+          },
+          "outputs": {
+            "frame": "octagon_further_link"
+          },
+          "params": {
+            "offset_m": {
+              "x": 2.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "rotation_rad": {
+              "roll": 0.0,
+              "pitch": 0.0,
+              "yaw": 0.0
+            },
+            "z_source": "robot"
+          }
+        },
+        "search_forward": {
+          "type": "robot_relative",
+          "inputs": {
+            "reference": "octagon_link_kde"
+          },
+          "outputs": {
+            "frame": "octagon_search_forward"
+          },
+          "params": {
+            "offset_m": {
+              "x": 0.3,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "rotation_rad": {
+              "roll": 0.0,
+              "pitch": 0.0,
+              "yaw": 0.0
+            },
+            "z_source": "robot"
+          }
+        },
+        "search_backward": {
+          "type": "robot_relative",
+          "inputs": {
+            "reference": "octagon_link_kde"
+          },
+          "outputs": {
+            "frame": "octagon_search_backward"
+          },
+          "params": {
+            "offset_m": {
+              "x": -0.3,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "rotation_rad": {
+              "roll": 0.0,
+              "pitch": 0.0,
+              "yaw": 0.0
+            },
+            "z_source": "robot"
+          }
+        },
+        "search_left": {
+          "type": "robot_relative",
+          "inputs": {
+            "reference": "octagon_link_kde"
+          },
+          "outputs": {
+            "frame": "octagon_search_left"
+          },
+          "params": {
+            "offset_m": {
+              "x": 0.0,
+              "y": 0.3,
+              "z": 0.0
+            },
+            "rotation_rad": {
+              "roll": 0.0,
+              "pitch": 0.0,
+              "yaw": 0.0
+            },
+            "z_source": "robot"
+          }
+        },
+        "search_right": {
+          "type": "robot_relative",
+          "inputs": {
+            "reference": "octagon_link_kde"
+          },
+          "outputs": {
+            "frame": "octagon_search_right"
+          },
+          "params": {
+            "offset_m": {
+              "x": 0.0,
+              "y": -0.3,
+              "z": 0.0
+            },
+            "rotation_rad": {
+              "roll": 0.0,
+              "pitch": 0.0,
+              "yaw": 0.0
+            },
+            "z_source": "robot"
+          }
+        }
+      }
+    }
+  }
+}

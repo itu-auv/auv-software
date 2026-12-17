@@ -24,6 +24,7 @@ rosidl_generate_interfaces(${PROJECT_NAME}
   "srv/SetDetectionFocus.srv"
   "srv/SetDampingTarget.srv"
   "srv/SetWaypoint.srv"
+  "srv/SetTrajectoryConfig.srv"
   DEPENDENCIES geometry_msgs nav_msgs std_msgs
 )
 
