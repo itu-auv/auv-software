@@ -83,7 +83,7 @@
       <param from="$(find-pkg-share auv_mapping)/config/bin_trajectory_publisher_params.yaml" />
       <param name="robot_frame" value="$(var namespace)/base_link" />
       <remap from="toggle_bin_trajectory" to="toggle_bin_trajectory" />
-      <remap from="set_object_transform" to="map/set_object_transform" />
+      <remap from="fixed_object_transforms" to="map/fixed_object_transforms" />
     </node>
 
     <node pkg="auv_mapping" exec="kde_object_mapper.py" name="kde_object_mapper" output="screen">
