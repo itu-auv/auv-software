@@ -54,6 +54,7 @@
 
       <remap from="set_object_transform" to="map/set_object_transform" />
       <remap from="clear_object_transforms" to="map/clear_object_transforms" />
+      <remap from="fixed_object_transforms" to="map/fixed_object_transforms" />
       <remap from="object_transform_updates" to="map/object_transform_updates" />
     </node>
 
