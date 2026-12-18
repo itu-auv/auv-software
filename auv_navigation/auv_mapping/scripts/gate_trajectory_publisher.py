@@ -4,7 +4,7 @@
 from typing import Tuple, Optional
 import math
 import rclpy
-from auv_common_lib.ros import get_param, service_client, Rate
+from auv_common_lib.ros import get_param, Rate
 from auv_common_lib import ros
 from rclpy.node import Node
 from rclpy.duration import Duration
@@ -16,7 +16,6 @@ import geometry_msgs.msg
 from geometry_msgs.msg import Pose, Point, Quaternion, TransformStamped
 from std_msgs.msg import Float64
 from std_srvs.srv import SetBool, Trigger
-from auv_msgs.srv import SetObjectTransform
 from nav_msgs.msg import Odometry
 from auv_common_lib.reconfigure import Server
 from auv_common_lib.reconfigure import Client as DynamicReconfigureClient
@@ -76,11 +75,10 @@ class TransformServiceNode(Node):
         except TimeoutError:
             self.get_logger().error("Smach dynamic reconfigure client not started.")
 
-        # Service to broadcast transforms
-        self.set_object_transform_service = service_client(
-            self, SetObjectTransform, "set_object_transform"
+        # Publisher for fixed object transforms
+        self.set_object_transform_pub = self.create_publisher(
+            TransformStamped, "fixed_object_transforms", 10
         )
-        self.set_object_transform_service.wait_for_service()
         self.gate_angle_publisher = self.create_publisher(Float64, "gate_angle", 10)
         self.publish_gate_angle_service = self.create_service(
             Trigger, "publish_gate_angle", self.handle_publish_gate_angle
@@ -630,16 +628,7 @@ class TransformServiceNode(Node):
         return transform
 
     def send_transform(self, transform: TransformStamped):
-        request = SetObjectTransform.Request()
-        request.transform = transform
-        try:
-            response = self.set_object_transform_service.call(request)
-            if not response.success:
-                self.get_logger().error(
-                    f"Failed to set transform for {transform.child_frame_id}: {response.message}"
-                )
-        except Exception as e:
-            self.get_logger().error(f"Service call failed: {e}")
+        self.set_object_transform_pub.publish(transform)
 
     def handle_enable_service(self, request: SetBool, response):
         self.is_enabled = request.data

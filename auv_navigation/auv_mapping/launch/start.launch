@@ -72,7 +72,7 @@
       <remap from="toggle_coin_flip_rescuer" to="toggle_coin_flip_rescuer" />
       <remap from="odometry" to="odometry" />
       <remap from="toggle_gate_trajectory" to="toggle_gate_trajectory" />
-      <remap from="set_object_transform" to="map/set_object_transform" />
+      <remap from="fixed_object_transforms" to="map/fixed_object_transforms" />
     </node>
 
     <node pkg="auv_mapping" exec="acoustic_transmitter.py" name="acoustic_transmitter">
