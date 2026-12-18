@@ -127,7 +127,7 @@
       <remap from="set_transform_torpedo_target_frame" to="set_transform_torpedo_target_frame" />
       <remap from="set_transform_torpedo_realsense_target_frame" to="set_transform_torpedo_realsense_target_frame" />
       <remap from="set_transform_torpedo_hole_target_frame" to="set_transform_torpedo_hole_target_frame" />
-      <remap from="set_object_transform" to="map/set_object_transform" />
+      <remap from="fixed_object_transforms" to="map/fixed_object_transforms" />
     </node>
 
     <node pkg="auv_mapping" exec="octagon_trajectory_publisher.py" name="octagon_trajectory_publisher">
