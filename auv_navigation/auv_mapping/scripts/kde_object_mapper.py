@@ -3,7 +3,7 @@
 
 Performs Kernel Density Estimation on accumulated detection points to find
 the strongest spatial clusters for each object class. Publishes:
-- Filtered object poses via set_object_transform service
+- - Filtered object poses via fixed_object_transforms topic
 - TF frames for each detected peak
 - Compressed image visualization of all class distributions
 """
@@ -11,7 +11,7 @@ the strongest spatial clusters for each object class. Publishes:
 import threading
 import os
 import sys
-from auv_common_lib.ros import get_param, service_client
+from auv_common_lib.ros import get_param
 from auv_common_lib import ros
 from rclpy.node import Node
 import yaml
@@ -33,7 +33,6 @@ from geometry_msgs.msg import (
     Quaternion,
 )
 from std_srvs.srv import Trigger
-from auv_msgs.srv import SetObjectTransform
 from kde_visualizer import KdeVisualizer, CLASS_COLORS_BGR
 
 
@@ -111,9 +110,9 @@ class KdeObjectMapper(Node):
         )
         self.visualizer.start()
 
-        # ── Service proxy ─────────────────────────────────────────────────
-        self.set_object_transform_service = service_client(
-            self, SetObjectTransform, "set_object_transform"
+        # ── Publisher ────────────────────────────────────────────────────
+        self.set_object_transform_pub = self.create_publisher(
+            TransformStamped, "fixed_object_transforms", 10
         )
 
         # ── Services ─────────────────────────────────────────────────────
@@ -377,10 +376,9 @@ class KdeObjectMapper(Node):
         self.visualizer.update(kde_data, results_snapshot)
 
     def _publish_results(self, results):
-        """Publish peaks via set_object_transform service.
-
+        """Publish peaks on the fixed_object_transforms topic.
         We do NOT broadcast TF directly — the ObjectMapTFServer already
-        broadcasts TF for frames registered via set_object_transform.
+        broadcasts TF for frames it receives on fixed_object_transforms.
         Publishing from both sources causes duplicate/conflicting frames.
         """
         for cls_name, peaks in list(results.items()):
@@ -400,15 +398,7 @@ class KdeObjectMapper(Node):
                 t.transform.translation = Vector3(x=px, y=py, z=0.0)
                 t.transform.rotation = Quaternion(x=0, y=0, z=0, w=1)
 
-                try:
-                    req = SetObjectTransform.Request()
-                    req.transform = t
-                    self.set_object_transform_service.call(req)
-                except Exception as e:
-                    self.get_logger().warning(
-                        f"set_object_transform failed for {frame_id}: {e}",
-                        throttle_duration_sec=10.0,
-                    )
+                self.set_object_transform_pub.publish(t)
 
 
 def main():

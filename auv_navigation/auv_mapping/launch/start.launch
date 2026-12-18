@@ -98,7 +98,7 @@
       <param name="grid_resolution" value="0.05" />
       <param name="premap_path" value="$(var premap_file)" />
       <param name="object_classes" value="[gate_search_rescue_link, gate_survey_repair_link, slalom_red_pipe_link, slalom_white_pipe_link, torpedo_map_link, bin_basket_front_link, octagon_link]" />
-      <remap from="set_object_transform" to="map/set_object_transform" />
+      <remap from="fixed_object_transforms" to="map/fixed_object_transforms" />
       <remap from="kde_map/clear" to="map/kde_map/clear" />
     </node>
 
