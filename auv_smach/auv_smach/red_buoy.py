@@ -1,10 +1,9 @@
-from auv_smach.tf_utils import get_tf_buffer, get_base_link
+from auv_smach.tf_utils import get_tf_buffer, get_base_link, publish_fixed_transform
 from .initialize import *
 import smach
-from auv_common_lib.ros import service_client, get_node, Rate
+from auv_common_lib.ros import get_node, Rate
 from rclpy.duration import Duration
 from rclpy.time import Time
-from auv_msgs.srv import SetObjectTransform
 from geometry_msgs.msg import TransformStamped, PointStamped
 import tf2_ros
 import numpy as np
@@ -124,9 +123,6 @@ class SetRedBuoyRotationStartFrame(smach.State):
         self.tf_buffer = get_tf_buffer()
         self.tf_broadcaster = tf2_ros.TransformBroadcaster(get_node())
         self.rate = Rate(get_node(), 10)
-        self.set_object_transform_service = service_client(
-            get_node(), SetObjectTransform, "set_object_transform"
-        )
 
     def execute(self, userdata):
         try:
@@ -184,21 +180,9 @@ class SetRedBuoyRotationStartFrame(smach.State):
                 f"Transform from odom to {self.target_frame}: {t}"
             )
 
-            # Call the set_object_transform service
-            req = SetObjectTransform.Request()
-            req.transform = t
-            res = self.set_object_transform_service(req)
-
-            if res.success:
-                get_node().get_logger().info(
-                    f"SetObjectTransform succeeded: {res.message}"
-                )
-            else:
-                get_node().get_logger().warning(
-                    f"SetObjectTransform failed: {res.message}"
-                )
-
-            return "succeeded" if res.success else "aborted"
+            if publish_fixed_transform(t):
+                return "succeeded"
+            return "aborted"
 
         except (
             tf2_ros.LookupException,
@@ -208,7 +192,7 @@ class SetRedBuoyRotationStartFrame(smach.State):
             get_node().get_logger().warning(f"TF lookup exception: {e}")
             return "aborted"
         except Exception as e:
-            get_node().get_logger().warning(f"Service call failed: {e}")
+            get_node().get_logger().warning(f"Failed to set rotation start frame: {e}")
             return "aborted"
 
 

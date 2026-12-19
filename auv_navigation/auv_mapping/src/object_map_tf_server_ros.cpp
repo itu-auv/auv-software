@@ -2,7 +2,6 @@
 
 #include <numeric>
 
-// #include <auv_msgs/srv/set_object_transform.hpp>
 // #include <geometry_msgs/msg/transform_stamped.hpp>
 // #include "rclcpp/rclcpp.hpp"
 // #include <std_srvs/srv/empty.hpp>
@@ -41,15 +40,12 @@ ObjectMapTFServerROS::ObjectMapTFServerROS(const rclcpp::Node::SharedPtr &nh)
   base_link_frame_ =
       nh_->declare_parameter<std::string>("base_link_frame", "taluy/base_link");
 
-  service_ = nh_->create_service<auv_msgs::srv::SetObjectTransform>(
-      "set_object_transform",
-      [this](
-          const std::shared_ptr<auv_msgs::srv::SetObjectTransform::Request> req,
-          std::shared_ptr<auv_msgs::srv::SetObjectTransform::Response> res) {
-        set_transform_handler(*req, *res);
-      },
-      // many nodes call this many times a second: never drop a request
-      rclcpp::ServicesQoS().keep_all());
+  // many nodes publish this many times a second: never drop a message
+  fixed_transform_sub_ =
+      nh_->create_subscription<geometry_msgs::msg::TransformStamped>(
+          "fixed_object_transforms", rclcpp::QoS(rclcpp::KeepAll()).reliable(),
+          std::bind(&ObjectMapTFServerROS::fixed_transform_callback, this,
+                    std::placeholders::_1));
 
   clear_service_ = nh_->create_service<std_srvs::srv::Trigger>(
       "clear_object_transforms",
@@ -61,7 +57,7 @@ ObjectMapTFServerROS::ObjectMapTFServerROS(const rclcpp::Node::SharedPtr &nh)
 
   dynamic_sub_ = nh_->create_subscription<geometry_msgs::msg::TransformStamped>(
       "object_transform_updates", 10,
-      std::bind(&ObjectMapTFServerROS::dynamic_transform_callback, this,
+      std::bind(&ObjectMapTFServerROS::filtered_transform_callback, this,
                 std::placeholders::_1));
 
   RCLCPP_DEBUG(nh_->get_logger(),
@@ -107,39 +103,38 @@ bool ObjectMapTFServerROS::clear_map_handler(
   return true;
 }
 
-bool ObjectMapTFServerROS::set_transform_handler(
-    auv_msgs::srv::SetObjectTransform::Request &req,
-    auv_msgs::srv::SetObjectTransform::Response &res) {
-  const auto static_transform = transform_to_static_frame(req.transform);
 
+void ObjectMapTFServerROS::fixed_transform_callback(
+    const geometry_msgs::msg::TransformStamped::ConstSharedPtr &msg) {
+  if (!store_fixed_transform(*msg)) {
+    RCLCPP_ERROR_STREAM(nh_->get_logger(), "Failed to store fixed transform: "
+                                               << msg->child_frame_id);
+  }
+}
+
+bool ObjectMapTFServerROS::store_fixed_transform(
+    const geometry_msgs::msg::TransformStamped &transform) {
+  const auto static_transform = transform_to_static_frame(transform);
   if (!static_transform.has_value()) {
-    res.success = false;
-    res.message = "Failed to capture transform";
     return false;
   }
 
-  const auto target_frame = req.transform.child_frame_id;
-
+  const auto target_frame = transform.child_frame_id;
   {
     auto lock = std::scoped_lock{mutex_};
-    auto it = filters_.find(target_frame);
-    if (it != filters_.end()) {
-      filters_[target_frame].clear();
-    }
-
-    filters_[target_frame].push_back(std::make_unique<ObjectPositionFilter>(
+    auto &filters = filters_[target_frame];
+    filters.clear();
+    filters.push_back(std::make_unique<ObjectPositionFilter>(
         *static_transform, 1.0 / rate_, nh_->get_clock()));
   }
 
   RCLCPP_DEBUG_STREAM(nh_->get_logger(), "Stored static transform from "
                                              << static_frame_ << " to "
                                              << target_frame);
-  res.success = true;
-  res.message = "Stored transform for frame: " + target_frame;
   return true;
 }
 
-void ObjectMapTFServerROS::dynamic_transform_callback(
+void ObjectMapTFServerROS::filtered_transform_callback(
     const geometry_msgs::msg::TransformStamped::ConstSharedPtr &msg) {
   auto lock = std::scoped_lock{mutex_};
 
