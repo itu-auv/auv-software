@@ -18,6 +18,7 @@
         acoustic_tx:ACOUSTIC_TRANSMITTER,
         acoustic_rx:ACOUSTIC_RECEIVER,
         return:NAVIGATE_RETURN_THROUGH_GATE,
+        sauvc_prequal:SAUVC_PREQUAL,
         path1:path1,
         path2:path2,
         path3:path3,

@@ -16,6 +16,7 @@ from auv_smach.random_pinger import RandomPingerTaskState
 from auv_smach.return_home import NavigateReturnThroughGateState
 from auv_smach.acoustic import AcousticTransmitter, AcousticReceiver
 from auv_smach.waypoints import DynamicPathExecutionState
+from auv_smach.prequal import SauvcPrequalState
 from std_msgs.msg import Bool
 from auv_common_lib.reconfigure import Client
 from std_msgs.msg import String
@@ -421,6 +422,7 @@ class MainStateMachineNode:
                     "gate_search_frame": self.gate_look_at_frame,
                 },
             ),
+            "SAUVC_PREQUAL": (SauvcPrequalState, {}),
         }
 
         # Validate and execute state machine
