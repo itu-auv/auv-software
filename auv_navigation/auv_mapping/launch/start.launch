@@ -52,7 +52,6 @@
       <param name="distance_threshold" value="4.0" />
       <param name="base_link_frame" value="$(var namespace)/base_link" />
 
-      <remap from="set_object_transform" to="map/set_object_transform" />
       <remap from="clear_object_transforms" to="map/clear_object_transforms" />
       <remap from="fixed_object_transforms" to="map/fixed_object_transforms" />
       <remap from="object_transform_updates" to="map/object_transform_updates" />

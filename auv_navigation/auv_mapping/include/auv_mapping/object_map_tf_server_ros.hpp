@@ -8,7 +8,6 @@
 #include <vector>
 
 #include "auv_mapping/object_position_filter.hpp"
-#include "auv_msgs/srv/set_object_transform.hpp"
 #include "geometry_msgs/msg/point_stamped.hpp"
 #include "geometry_msgs/msg/transform_stamped.hpp"
 #include "rclcpp/rclcpp.hpp"
@@ -35,8 +34,6 @@ class ObjectMapTFServerROS {
   bool clear_map_handler(std_srvs::srv::Trigger::Request &req,
                          std_srvs::srv::Trigger::Response &res);
 
-  bool set_transform_handler(auv_msgs::srv::SetObjectTransform::Request &req,
-                             auv_msgs::srv::SetObjectTransform::Response &res);
 
   void fixed_transform_callback(
       const geometry_msgs::msg::TransformStamped::ConstSharedPtr &msg);
@@ -64,7 +61,6 @@ class ObjectMapTFServerROS {
   tf2_ros::TransformBroadcaster tf_broadcaster_;
   //
   std::mutex mutex_;
-  rclcpp::Service<auv_msgs::srv::SetObjectTransform>::SharedPtr service_;
   rclcpp::Service<std_srvs::srv::Trigger>::SharedPtr clear_service_;
   rclcpp::Subscription<geometry_msgs::msg::TransformStamped>::SharedPtr
       dynamic_sub_;

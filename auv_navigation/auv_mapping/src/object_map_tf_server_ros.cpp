@@ -2,7 +2,6 @@
 
 #include <numeric>
 
-// #include <auv_msgs/srv/set_object_transform.hpp>
 // #include <geometry_msgs/msg/transform_stamped.hpp>
 // #include "rclcpp/rclcpp.hpp"
 // #include <std_srvs/srv/empty.hpp>
@@ -41,16 +40,7 @@ ObjectMapTFServerROS::ObjectMapTFServerROS(const rclcpp::Node::SharedPtr &nh)
   base_link_frame_ =
       nh_->declare_parameter<std::string>("base_link_frame", "taluy/base_link");
 
-  service_ = nh_->create_service<auv_msgs::srv::SetObjectTransform>(
-      "set_object_transform",
-      [this](
-          const std::shared_ptr<auv_msgs::srv::SetObjectTransform::Request> req,
-          std::shared_ptr<auv_msgs::srv::SetObjectTransform::Response> res) {
-        set_transform_handler(*req, *res);
-      },
-      // many nodes call this many times a second: never drop a request
-      rclcpp::ServicesQoS().keep_all());
-
+  // many nodes publish this many times a second: never drop a message
   fixed_transform_sub_ =
       nh_->create_subscription<geometry_msgs::msg::TransformStamped>(
           "fixed_object_transforms", rclcpp::QoS(rclcpp::KeepAll()).reliable(),
@@ -113,15 +103,6 @@ bool ObjectMapTFServerROS::clear_map_handler(
   return true;
 }
 
-bool ObjectMapTFServerROS::set_transform_handler(
-    auv_msgs::srv::SetObjectTransform::Request &req,
-    auv_msgs::srv::SetObjectTransform::Response &res) {
-  res.success = store_fixed_transform(req.transform);
-  res.message = res.success ? "Stored transform for frame: " +
-                                  req.transform.child_frame_id
-                            : "Failed to capture transform";
-  return res.success;
-}
 
 void ObjectMapTFServerROS::fixed_transform_callback(
     const geometry_msgs::msg::TransformStamped::ConstSharedPtr &msg) {
