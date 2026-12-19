@@ -127,8 +127,9 @@ service, and `enable_service:` names the detector node to switch with it.
 
 ## Tested
 
-Real pool photos. "Found" means mask IoU above 0.3; photos used as a reference
-are never in the test.
+Real pool photos; photos used as a reference are never in the test. "Found" means
+mask IoU above 0.3. For the other pool it means any detection on the board, and
+for the pipes (box labels only) a mask covering over 30 % of the box.
 
 | Object | Painted | Input | Result on unseen photos |
 |---|---|---|---|
