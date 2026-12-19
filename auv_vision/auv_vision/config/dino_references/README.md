@@ -50,8 +50,10 @@ download the model to a directory and pass it with `--model` / `model:=`.
 
 ## 1. Make a reference
 
-Photos: 3–5 images of the object from different angles and distances, in the
-pool if possible. `auv_bringup/save_images.launch` or `--topic` below.
+Photos: 4 images are enough for a large, distinct object, 6–8 for small or
+similar-looking ones. Use different angles and distances, and at least one photo
+from every camera and lighting you will run on: this matters more than the count.
+Take them with `auv_bringup/save_images.launch` or with `--topic` below.
 
 ```bash
 # from a folder of photos
@@ -125,6 +127,29 @@ service, and `enable_service:` names the detector node to switch with it.
 
 ## Tested
 
+Real pool photos. "Found" means mask IoU above 0.3; photos used as a reference
+are never in the test.
+
+| Object | Painted | Input | Result on unseen photos |
+|---|---|---|---|
+| Torpedo board | 4 | 448 px | found in 16 of 16, mean IoU 0.85, no false regions |
+| Torpedo board, same reference in another pool | 4 | 448 px | found in 36 of 37 |
+| Gate boards (tools and SOS, small) | 8 | 800 px | 92 % found, mean IoU 0.75 (448 px: 84 %, 0.58) |
+| Octagon table | 6 | 640 px | found in 10 of 10, mean IoU 0.71 against boxes |
+| Slalom pipes | 12 | 800 px | 30 % found, many false regions: use YOLO |
+
+- Gate numbers are the average of 10 random choices of painted photos.
+- In the other pool a white table was matched in 18 of the remaining 472 frames.
+  One click on it in test mode removed all 18; the board was then found in 33 of
+  37, and the lost ones show only a thin strip of it at the image edge.
+- Without a painted photo from the round porthole camera, the torpedo board's
+  mean IoU dropped to about 0.6, from 0.82-0.89 with one (640 px).
+- The octagon reference also matched the torpedo board in the one test photo that
+  showed it; no correction click was used there.
+- Time per frame on an M2: about 42 ms at 448 px, 80 ms at 640, 145 ms at 800.
+
+Other checks:
+
 - Synthetic pool scenes from the sim textures (torpedo board target, gate board
   as distractor), reference from 3 painted images, 7 unseen images, DINOv3
   ViT-S/16 on an M2 (MPS): mean mask IoU 0.85, 40 ms/frame, held-out F1 0.80.
@@ -139,7 +164,8 @@ service, and `enable_service:` names the detector node to switch with it.
 ## Limits
 
 - Resolution is one patch (16 px at 448 px input): edges are rough, very small
-  objects (torpedo holes) need a bigger `--long-side`, which is slower.
+  objects (torpedo holes) need a bigger `--long-side`, which is slower. Objects
+  thinner than a patch (slalom pipes) do not work well.
 - The reference stores the model name; references must be remade if the model
   changes.
 - It matches appearance, so two identical objects give two regions with the
