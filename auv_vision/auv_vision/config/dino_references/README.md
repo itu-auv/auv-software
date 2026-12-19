@@ -132,9 +132,6 @@ service, and `enable_service:` names the detector node to switch with it.
   One false region on a gate board, clicked in test mode (8 patches), raised
   DINOv3's IoU on the other 6 unseen images from 0.86 to 0.88, with no false
   regions left.
-- `test/test_dino.py` (`colcon test --packages-select auv_vision`): reference
-  building, held-out threshold, marked areas, save/load, matching and the paint
-  session, on made-up features. It needs no model, torch or GPU.
 - ROS 2 Jazzy: node on CPU (~300 ms/frame in a 4-core VM), enable service and
   latched state, and through `camera_detection_node` + `front_camera_handler`
   to `torpedo_map_link` on `object_transform_updates`.

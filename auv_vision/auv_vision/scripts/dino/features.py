@@ -5,7 +5,7 @@ through the ViT, and the patch tokens are returned as an (h, w, C) grid of
 L2-normalised vectors. One vector describes one patch x patch pixel square.
 
 torch and transformers are imported only when a model is loaded, so the rest
-of the package (reference files, matching, tests) works without them.
+of the package (reference files, matching) works without them.
 """
 
 import cv2
