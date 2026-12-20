@@ -6,12 +6,21 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     build-essential ca-certificates clang-format cmake curl gdb gh git less \
     nano procps sudo vim wget zsh \
     python3-colcon-common-extensions python3-pip python3-rosdep python3-vcstool \
-    python3-venv \
+    python3-argcomplete python3-venv \
     mesa-utils mesa-vulkan-drivers libegl-mesa0 libgl1-mesa-dri libglx-mesa0 \
     ros-jazzy-joint-state-publisher-gui ros-jazzy-rmw-cyclonedds-cpp \
     ros-jazzy-ros-gz ros-jazzy-rqt-image-view ros-jazzy-rqt-reconfigure \
-    ros-jazzy-teleop-twist-keyboard && \
+    ros-jazzy-teleop-twist-keyboard \
+    ros-jazzy-plotjuggler-ros && \
     rm -rf /var/lib/apt/lists/*
+
+# Standalone commands for rqt plugins and PlotJuggler, so they are on PATH and
+# zsh completes them directly (ros2 run <pkg> <exe> also works).
+RUN for dir in /opt/ros/jazzy/lib/rqt_*; do \
+      name=${dir##*/}; \
+      if [ -x "$dir/$name" ]; then ln -sfn "$dir/$name" "/usr/local/bin/$name"; fi; \
+    done && \
+    ln -sfn /opt/ros/jazzy/lib/plotjuggler/plotjuggler /usr/local/bin/plotjuggler
 
 # Dependencies come from the package.xml files, the only part of the repository in the
 # build context (Dockerfile.dockerignore). Rebuild the image when they change.
@@ -58,7 +67,13 @@ RUN git clone --depth=1 https://github.com/ohmyzsh/ohmyzsh.git ~/.oh-my-zsh && \
     for shell in bash zsh; do printf '%s\n' \
       "source /opt/ros/jazzy/setup.$shell" \
       "[ -f /auv_ws/install/setup.$shell ] && source /auv_ws/install/setup.$shell" \
-      'source /opt/auv-dev/auv_ros2.sh' >> ~/."$shell"rc; done
+      'source /opt/auv-dev/auv_ros2.sh' >> ~/."$shell"rc; done && \
+    printf '%s\n' \
+      '# ROS 2 CLI completion: subcommands, nodes, topics, services, params, launch, ...' \
+      'source /opt/ros/jazzy/share/ros2cli/environment/ros2-argcomplete.zsh' >> ~/.zshrc && \
+    printf '%s\n' \
+      '# ROS 2 CLI completion' \
+      'source /opt/ros/jazzy/share/ros2cli/environment/ros2-argcomplete.bash' >> ~/.bashrc
 
 WORKDIR /auv_ws
 CMD ["sleep", "infinity"]
