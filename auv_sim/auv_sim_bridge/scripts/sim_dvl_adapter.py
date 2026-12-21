@@ -20,6 +20,12 @@ class SimDvlAdapter(Node):
         self.validity_publisher = self.create_publisher(
             Bool, f"/{namespace}/sensors/dvl/is_valid", 10
         )
+        self.connection_status_publisher = self.create_publisher(
+            Bool, f"/{namespace}/sensors/dvl/connection_status", 10
+        )
+        self.connection_status_timer = self.create_timer(
+            1.0, self.publish_connection_status
+        )
         self.altitude_publisher = self.create_publisher(
             Float32, f"/{namespace}/sensors/dvl/altitude", 10
         )
@@ -31,6 +37,9 @@ class SimDvlAdapter(Node):
         self.subscription = self.create_subscription(
             Dvl, f"/model/{namespace}/dvl/velocity", self.on_dvl, 10
         )
+
+    def publish_connection_status(self):
+        self.connection_status_publisher.publish(Bool(data=True))
 
     def set_dvl_enable(self, request, response):
         self.dvl_enabled = request.data
