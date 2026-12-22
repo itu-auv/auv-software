@@ -23,6 +23,28 @@
       <robot_base_frame>$(arg namespace)/base_link</robot_base_frame>
     </plugin>
   </gazebo>
+  <!-- gripper: both fingers follow one opening angle (rad, + opens); sim_hardware_mocks.py
+       converts actuators/gripper*/set_angle to it -->
+  <gazebo>
+    <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
+      <joint_name>$(arg namespace)/finger_left_joint</joint_name>
+      <topic>/model/$(arg namespace)/gripper/cmd_pos</topic>
+      <p_gain>30</p_gain>
+      <i_gain>0</i_gain>
+      <d_gain>0</d_gain>
+      <cmd_max>3</cmd_max>
+      <cmd_min>-3</cmd_min>
+    </plugin>
+    <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
+      <joint_name>$(arg namespace)/finger_right_joint</joint_name>
+      <topic>/model/$(arg namespace)/gripper/cmd_pos</topic>
+      <p_gain>30</p_gain>
+      <i_gain>0</i_gain>
+      <d_gain>0</d_gain>
+      <cmd_max>3</cmd_max>
+      <cmd_min>-3</cmd_min>
+    </plugin>
+  </gazebo>
   <!-- joint state publisher -->
   <!-- ground truth odometry -->
 </robot>

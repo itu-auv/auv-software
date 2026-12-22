@@ -20,7 +20,7 @@ from ament_index_python.packages import get_package_share_directory
 from geometry_msgs.msg import Pose
 from nav_msgs.msg import Odometry
 from sensor_msgs.msg import BatteryState
-from std_msgs.msg import Bool, Float32, UInt16, String
+from std_msgs.msg import Bool, Float32, Float64, UInt16, String
 from std_srvs.srv import SetBool, Trigger
 from ros_gz_interfaces.srv import SpawnEntity, SetEntityPose
 from rclpy.clock import Clock, ClockType
@@ -28,6 +28,9 @@ from tf2_ros import Buffer, TransformListener, TransformException
 
 
 TABLE_OBJECTS = ("pill", "nutbolt", "electric", "bandaid")
+# servo command of auv_smach's GripperAngleClose/OpenState -> finger joint angle (rad)
+GRIPPER_CLOSED = (1050.0, -0.15)
+GRIPPER_OPEN = (2300.0, 0.25)
 
 
 class SimulationMocks(Node):
@@ -66,6 +69,9 @@ class SimulationMocks(Node):
         )
         self.spawn_events = self.create_publisher(String, "sim/spawn_events", 10)
         self.gripper = self.create_publisher(UInt16, "sim/gripper_angle", 10)
+        self.gripper_joint = self.create_publisher(
+            Float64, f'/model/{self.get_namespace().strip("/")}/gripper/cmd_pos', 10
+        )
         self.create_service(SetBool, "sim/set_enabled", self.set_enabled)
         self.create_subscription(
             Odometry,
@@ -77,7 +83,7 @@ class SimulationMocks(Node):
             Float32, "actuators/ball_dropper/set_angle", self.drop, 10
         )
         for topic in ("actuators/gripper/set_angle", "actuators/gripper1/set_angle"):
-            self.create_subscription(UInt16, topic, self.gripper.publish, 10)
+            self.create_subscription(UInt16, topic, self.on_gripper, 10)
         for index in (1, 2):
             self.create_service(
                 Trigger,
@@ -106,7 +112,7 @@ class SimulationMocks(Node):
             )
         self.get_logger().info(
             "Ideal mocks: 16 V, healthy board, enable=false; sim/set_enabled controls enable. "
-            "Gripper is command echo; torpedoes use ideal 1 m/s pose motion, without propulsion/collision dynamics."
+            "Gripper moves the finger joints; torpedoes use ideal 1 m/s pose motion, without propulsion/collision dynamics."
         )
 
     def set_enabled(self, request, response):
@@ -114,6 +120,14 @@ class SimulationMocks(Node):
         response.success = True
         response.message = f"simulation enable={self.enabled}"
         return response
+
+    def on_gripper(self, message):
+        self.gripper.publish(message)
+        (closed, closed_angle), (opened, open_angle) = GRIPPER_CLOSED, GRIPPER_OPEN
+        ratio = min(1.0, max(0.0, (message.data - closed) / (opened - closed)))
+        self.gripper_joint.publish(
+            Float64(data=closed_angle + ratio * (open_angle - closed_angle))
+        )
 
     def on_truth(self, message):
         self.truth = message.pose.pose
