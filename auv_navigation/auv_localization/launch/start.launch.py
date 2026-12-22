@@ -92,17 +92,30 @@ def nodes(context):
             namespace=namespace,
             output="screen",
             parameters=[
-                control,
                 common,
-                {
-                    "cmdvel_tau": 0.2,
-                    **{"sensors.dvl.covariance." + k: float(v) for k, v in dvl.items()},
-                },
+                {"sensors.dvl.covariance." + k: float(v) for k, v in dvl.items()},
             ],
             remappings=[
                 ("dvl/velocity_raw", velocity),
                 ("dvl/is_valid", valid),
                 ("odom_dvl", "localization/odom_dvl"),
+            ],
+        ),
+        Node(
+            package="auv_localization",
+            executable="model_odometry_node.py",
+            name="model_to_odom_node",
+            namespace=namespace,
+            output="screen",
+            parameters=[
+                control,
+                common,
+                {"cmdvel_tau": 0.2},
+            ],
+            remappings=[
+                ("dvl/velocity_raw", velocity),
+                ("dvl/is_valid", valid),
+                ("odom_model", "localization/odom_model"),
             ],
         ),
     ]
