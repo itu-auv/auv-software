@@ -81,12 +81,24 @@ class CameraDetectionNode(Node):
             "torpedo": False,
             "bottom_seg": False,
         }
+        # Other cameras in the config (e.g. front_dino) start disabled unless
+        # the config says `enabled: true`
+        for cam_key, cam_cfg in self.config["cameras"].items():
+            self.camera_enabled.setdefault(cam_key, bool(cam_cfg.get("enabled", False)))
 
         tracker_enable_services = {
             cam_key: service_name
             for cam_key, service_name in DEFAULT_TRACKER_ENABLE_SERVICES.items()
             if cam_key in self.config["cameras"]
         }
+        # A camera can name its detector's enable service in the config
+        tracker_enable_services.update(
+            {
+                cam_key: cam_cfg["enable_service"]
+                for cam_key, cam_cfg in self.config["cameras"].items()
+                if cam_cfg.get("enable_service")
+            }
+        )
         tracker_enable_services.update(get_param(self, "~tracker_enable_services", {}))
         self.tracker_enable_services = tracker_enable_services
         self.tracker_enable_proxies = {
@@ -206,6 +218,18 @@ class CameraDetectionNode(Node):
             "enable_all_camera_detections",
             self._handle_enable_all_camera_detections,
         )
+        # enable_<camera>_camera_detections for cameras without a service above
+        builtin = {"front", "bottom", "slalom", "torpedo", "bottom_seg", "front_kde"}
+        for cam_key in self.config["cameras"]:
+            if cam_key in builtin:
+                continue
+            self.create_service(
+                SetBool,
+                f"enable_{cam_key}_camera_detections",
+                lambda req, response, k=cam_key: self._handle_enable_camera(
+                    k, req.data
+                ),
+            )
 
         self.tracker_enable_sync_timer = self.create_timer(
             1.0, self._sync_tracker_enable_states
