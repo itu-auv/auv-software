@@ -110,6 +110,9 @@ class SimulationMocks(Node):
                 self.spawn_table_objects_once,
                 clock=Clock(clock_type=ClockType.STEADY_TIME),
             )
+        else:
+            # the world file already has the first of each
+            self.table_counts = {item: 1 for item in TABLE_OBJECTS}
         self.get_logger().info(
             "Ideal mocks: 16 V, healthy board, enable=false; sim/set_enabled controls enable. "
             "Gripper moves the finger joints; torpedoes use ideal 1 m/s pose motion, without propulsion/collision dynamics."
