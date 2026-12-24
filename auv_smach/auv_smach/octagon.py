@@ -163,7 +163,15 @@ class PickAndDropSequence(smach.StateMachine):
             outcomes=["succeeded", "preempted", "aborted"],
         )
         base_link = get_base_link()
+        # config/octagon.yaml, or octagon_sim.yaml in the simulator
+        config = get_param(get_node(), "~octagon")
+        gripper_frame = config["gripper_frame"]
         keep_object_orientation = target_object in {"pill_link", "nutbolt_link"}
+        pick_distance_threshold = config[
+            "pick_distance_threshold_round"
+            if keep_object_orientation
+            else "pick_distance_threshold_flat"
+        ]
         get_node().get_logger().info(
             "[PickAndDropSequence] target_object=%s, target_basket=%s"
             % (target_object, target_basket)
@@ -184,9 +192,9 @@ class PickAndDropSequence(smach.StateMachine):
             smach.StateMachine.add(
                 "ALIGN_TARGET_OBJECT",
                 AlignFrame(
-                    source_frame="taluy/gripper_link_p2",
+                    source_frame=gripper_frame,
                     target_frame=target_object,
-                    dist_threshold=0.05,
+                    dist_threshold=pick_distance_threshold,
                     yaw_threshold=0.1,
                     keep_orientation=keep_object_orientation,
                     closest_yaw=not keep_object_orientation,
@@ -205,14 +213,15 @@ class PickAndDropSequence(smach.StateMachine):
             smach.StateMachine.add(
                 "ALIGN_TARGET_OBJECT_slow",
                 AlignFrame(
-                    source_frame="taluy/gripper_link_p2",
+                    source_frame=gripper_frame,
                     target_frame=target_object,
-                    dist_threshold=0.05,
+                    dist_threshold=pick_distance_threshold,
                     yaw_threshold=0.1,
                     keep_orientation=keep_object_orientation,
                     closest_yaw=not keep_object_orientation,
                     confirm_duration=0.1,
                     timeout=3.0,
+                    abort_on_timeout=config["pick_abort_if_misaligned"],
                     max_linear_velocity=0.1,
                     max_angular_velocity=0.1,
                     cancel_on_success=False,
@@ -235,9 +244,9 @@ class PickAndDropSequence(smach.StateMachine):
             smach.StateMachine.add(
                 "DEPTH_TO_COLLECT_OBJECT",
                 SetDepthState(
-                    depth=-1.03,
+                    depth=config["pick_depth"],
                     max_velocity=0.07,
-                    depth_threshold=0.05,
+                    depth_threshold=config["pick_depth_threshold"],
                     confirm_duration=2.0,
                     timeout=15.0,
                 ),
@@ -323,10 +332,10 @@ class PickAndDropSequence(smach.StateMachine):
             smach.StateMachine.add(
                 "ALIGN_TARGET_BASKET",
                 AlignFrame(
-                    source_frame="taluy/gripper_link_p2",
+                    source_frame=gripper_frame,
                     target_frame=target_basket,
                     angle_offset=0.0,
-                    dist_threshold=0.1,
+                    dist_threshold=config["drop_distance_threshold"],
                     yaw_threshold=0.1,
                     closest_yaw=False,
                     confirm_duration=4.0,
@@ -345,10 +354,10 @@ class PickAndDropSequence(smach.StateMachine):
             smach.StateMachine.add(
                 "ALIGN_TARGET_BASKET_slow",
                 AlignFrame(
-                    source_frame="taluy/gripper_link_p2",
+                    source_frame=gripper_frame,
                     target_frame=target_basket,
                     angle_offset=0.0,
-                    dist_threshold=0.1,
+                    dist_threshold=config["drop_distance_threshold"],
                     yaw_threshold=0.1,
                     closest_yaw=False,
                     confirm_duration=0.1,
