@@ -1,0 +1,31 @@
+<?xml version="1.0"?>
+<sdf version="1.9">
+  <!-- SAUVC 2027 rule 9.4: standard golf ball on top of each flare -->
+  <model name="sauvc_golf_ball">
+    <link name="link">
+      <inertial>
+        <mass>0.0459</mass>
+        <inertia><ixx>8.369e-06</ixx><iyy>8.369e-06</iyy><izz>8.369e-06</izz></inertia>
+      </inertial>
+      <collision name="ball_collision">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry><sphere><radius>0.02135</radius></sphere></geometry>
+      </collision>
+      <visual name="ball">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry><sphere><radius>0.02135</radius></sphere></geometry>
+        <material>
+          <ambient>0.95 0.95 0.95 1</ambient>
+          <diffuse>0.95 0.95 0.95 1</diffuse>
+        </material>
+      </visual>
+    </link>
+    <!-- drag of a sphere in water; the world's buoyancy plugin carries most of the weight -->
+    <plugin filename="gz-sim-hydrodynamics-system" name="gz::sim::systems::Hydrodynamics">
+      <link_name>link</link_name>
+      <xUabsU>-0.346</xUabsU>
+      <yVabsV>-0.346</yVabsV>
+      <zWabsW>-0.346</zWabsW>
+    </plugin>
+  </model>
+</sdf>

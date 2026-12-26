@@ -1,0 +1,17 @@
+<?xml version="1.0"?>
+<sdf version="1.9">
+  <!-- SAUVC 2027 rule 8.1: qualification starting line, 1 m of the pool wall -->
+  <model name="sauvc_qualification_start">
+    <static>true</static>
+    <link name="link">
+      <visual name="mark">
+        <pose>0 0 -0.2 0 0 0</pose>
+        <geometry><box><size>0.02 1 0.4</size></box></geometry>
+        <material>
+          <ambient>0.6 0.45 0.05 1</ambient>
+          <diffuse>0.6 0.45 0.05 1</diffuse>
+        </material>
+      </visual>
+    </link>
+  </model>
+</sdf>

@@ -1,0 +1,137 @@
+<?xml version="1.0"?>
+<sdf version="1.9">
+  <!-- SAUVC 2027 rule 9.4: blue flare, 80 cm tall, 1.6 cm wide, holds a golf ball that drops when bumped -->
+  <model name="sauvc_flare_blue">
+    <link name="base">
+      <inertial>
+        <pose>0 0 0.02 0 0 0</pose>
+        <mass>2</mass>
+        <inertia><ixx>0.005</ixx><iyy>0.005</iyy><izz>0.008</izz></inertia>
+      </inertial>
+      <collision name="base_collision">
+        <pose>0 0 0.02 0 0 0</pose>
+        <geometry><box><size>0.16 0.16 0.04</size></box></geometry>
+      </collision>
+      <visual name="base">
+        <pose>0 0 0.02 0 0 0</pose>
+        <geometry><box><size>0.16 0.16 0.04</size></box></geometry>
+        <material>
+          <ambient>0.03 0.15 0.75 1</ambient>
+          <diffuse>0.03 0.15 0.75 1</diffuse>
+        </material>
+      </visual>
+    </link>
+    <link name="hinge">
+      <pose>0 0 0.04 0 0 0</pose>
+      <inertial>
+        <pose>0 0 0 0 0 0</pose>
+        <mass>0.05</mass>
+        <inertia><ixx>0.0005</ixx><iyy>0.0005</iyy><izz>0.0005</izz></inertia>
+      </inertial>
+    </link>
+    <link name="pole">
+      <pose>0 0 0.04 0 0 0</pose>
+      <inertial>
+        <pose>0 0 0.38 0 0 0</pose>
+        <mass>0.2</mass>
+        <inertia><ixx>0.0096</ixx><iyy>0.0096</iyy><izz>0.0001</izz></inertia>
+      </inertial>
+      <collision name="pole_collision">
+        <pose>0 0 0.378 0 0 0</pose>
+        <geometry><cylinder><radius>0.008</radius><length>0.756</length></cylinder></geometry>
+      </collision>
+      <visual name="pole">
+        <pose>0 0 0.378 0 0 0</pose>
+        <geometry><cylinder><radius>0.008</radius><length>0.756</length></cylinder></geometry>
+        <material>
+          <ambient>0.03 0.15 0.75 1</ambient>
+          <diffuse>0.03 0.15 0.75 1</diffuse>
+        </material>
+      </visual>
+      <collision name="cup_a_collision">
+        <pose>0.0065 0 0.758 0 0 0</pose>
+        <geometry><box><size>0.003 0.016 0.004</size></box></geometry>
+      </collision>
+      <visual name="cup_a">
+        <pose>0.0065 0 0.758 0 0 0</pose>
+        <geometry><box><size>0.003 0.016 0.004</size></box></geometry>
+        <material>
+          <ambient>0.03 0.15 0.75 1</ambient>
+          <diffuse>0.03 0.15 0.75 1</diffuse>
+        </material>
+      </visual>
+      <collision name="cup_b_collision">
+        <pose>-0.0065 0 0.758 0 0 0</pose>
+        <geometry><box><size>0.003 0.016 0.004</size></box></geometry>
+      </collision>
+      <visual name="cup_b">
+        <pose>-0.0065 0 0.758 0 0 0</pose>
+        <geometry><box><size>0.003 0.016 0.004</size></box></geometry>
+        <material>
+          <ambient>0.03 0.15 0.75 1</ambient>
+          <diffuse>0.03 0.15 0.75 1</diffuse>
+        </material>
+      </visual>
+      <collision name="cup_c_collision">
+        <pose>0 0.0065 0.758 0 0 0</pose>
+        <geometry><box><size>0.016 0.003 0.004</size></box></geometry>
+      </collision>
+      <visual name="cup_c">
+        <pose>0 0.0065 0.758 0 0 0</pose>
+        <geometry><box><size>0.016 0.003 0.004</size></box></geometry>
+        <material>
+          <ambient>0.03 0.15 0.75 1</ambient>
+          <diffuse>0.03 0.15 0.75 1</diffuse>
+        </material>
+      </visual>
+      <collision name="cup_d_collision">
+        <pose>0 -0.0065 0.758 0 0 0</pose>
+        <geometry><box><size>0.016 0.003 0.004</size></box></geometry>
+      </collision>
+      <visual name="cup_d">
+        <pose>0 -0.0065 0.758 0 0 0</pose>
+        <geometry><box><size>0.016 0.003 0.004</size></box></geometry>
+        <material>
+          <ambient>0.03 0.15 0.75 1</ambient>
+          <diffuse>0.03 0.15 0.75 1</diffuse>
+        </material>
+      </visual>
+    </link>
+    <joint name="floor" type="fixed">
+      <parent>world</parent>
+      <child>base</child>
+    </joint>
+    <joint name="roll" type="revolute">
+      <parent>base</parent>
+      <child>hinge</child>
+      <axis>
+        <xyz>1 0 0</xyz>
+        <limit>
+          <lower>-1.4</lower>
+          <upper>1.4</upper>
+        </limit>
+        <dynamics>
+          <spring_reference>0</spring_reference>
+          <spring_stiffness>5</spring_stiffness>
+          <damping>0.4</damping>
+        </dynamics>
+      </axis>
+    </joint>
+    <joint name="pitch" type="revolute">
+      <parent>hinge</parent>
+      <child>pole</child>
+      <axis>
+        <xyz>0 1 0</xyz>
+        <limit>
+          <lower>-1.4</lower>
+          <upper>1.4</upper>
+        </limit>
+        <dynamics>
+          <spring_reference>0</spring_reference>
+          <spring_stiffness>5</spring_stiffness>
+          <damping>0.4</damping>
+        </dynamics>
+      </axis>
+    </joint>
+  </model>
+</sdf>

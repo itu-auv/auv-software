@@ -1,0 +1,261 @@
+<?xml version="1.0"?>
+<sdf version="1.9">
+  <!-- SAUVC 2027 rule 9.1: navigation gate, 150 cm wide, 150 cm high opening -->
+  <model name="sauvc_gate">
+    <static>true</static>
+    <link name="link">
+      <collision name="port_foot_collision">
+        <pose>0 0.73 0.05 0 0 0</pose>
+        <geometry><box><size>0.04 0.04 0.1</size></box></geometry>
+      </collision>
+      <visual name="port_foot">
+        <pose>0 0.73 0.05 0 0 0</pose>
+        <geometry><box><size>0.04 0.04 0.1</size></box></geometry>
+        <material>
+          <ambient>0.95 0.95 0.95 1</ambient>
+          <diffuse>0.95 0.95 0.95 1</diffuse>
+        </material>
+      </visual>
+      <collision name="port_0_collision">
+        <pose>0 0.73 0.2 0 0 0</pose>
+        <geometry><box><size>0.04 0.04 0.2</size></box></geometry>
+      </collision>
+      <visual name="port_0">
+        <pose>0 0.73 0.2 0 0 0</pose>
+        <geometry><box><size>0.04 0.04 0.2</size></box></geometry>
+        <material>
+          <ambient>0.8 0.03 0.03 1</ambient>
+          <diffuse>0.8 0.03 0.03 1</diffuse>
+        </material>
+      </visual>
+      <collision name="port_1_collision">
+        <pose>0 0.73 0.35 0 0 0</pose>
+        <geometry><box><size>0.04 0.04 0.1</size></box></geometry>
+      </collision>
+      <visual name="port_1">
+        <pose>0 0.73 0.35 0 0 0</pose>
+        <geometry><box><size>0.04 0.04 0.1</size></box></geometry>
+        <material>
+          <ambient>0.03 0.03 0.03 1</ambient>
+          <diffuse>0.03 0.03 0.03 1</diffuse>
+        </material>
+      </visual>
+      <collision name="port_2_collision">
+        <pose>0 0.73 0.5 0 0 0</pose>
+        <geometry><box><size>0.04 0.04 0.2</size></box></geometry>
+      </collision>
+      <visual name="port_2">
+        <pose>0 0.73 0.5 0 0 0</pose>
+        <geometry><box><size>0.04 0.04 0.2</size></box></geometry>
+        <material>
+          <ambient>0.8 0.03 0.03 1</ambient>
+          <diffuse>0.8 0.03 0.03 1</diffuse>
+        </material>
+      </visual>
+      <collision name="port_3_collision">
+        <pose>0 0.73 0.65 0 0 0</pose>
+        <geometry><box><size>0.04 0.04 0.1</size></box></geometry>
+      </collision>
+      <visual name="port_3">
+        <pose>0 0.73 0.65 0 0 0</pose>
+        <geometry><box><size>0.04 0.04 0.1</size></box></geometry>
+        <material>
+          <ambient>0.03 0.03 0.03 1</ambient>
+          <diffuse>0.03 0.03 0.03 1</diffuse>
+        </material>
+      </visual>
+      <collision name="port_4_collision">
+        <pose>0 0.73 0.8 0 0 0</pose>
+        <geometry><box><size>0.04 0.04 0.2</size></box></geometry>
+      </collision>
+      <visual name="port_4">
+        <pose>0 0.73 0.8 0 0 0</pose>
+        <geometry><box><size>0.04 0.04 0.2</size></box></geometry>
+        <material>
+          <ambient>0.8 0.03 0.03 1</ambient>
+          <diffuse>0.8 0.03 0.03 1</diffuse>
+        </material>
+      </visual>
+      <collision name="port_5_collision">
+        <pose>0 0.73 0.95 0 0 0</pose>
+        <geometry><box><size>0.04 0.04 0.1</size></box></geometry>
+      </collision>
+      <visual name="port_5">
+        <pose>0 0.73 0.95 0 0 0</pose>
+        <geometry><box><size>0.04 0.04 0.1</size></box></geometry>
+        <material>
+          <ambient>0.03 0.03 0.03 1</ambient>
+          <diffuse>0.03 0.03 0.03 1</diffuse>
+        </material>
+      </visual>
+      <collision name="port_6_collision">
+        <pose>0 0.73 1.1 0 0 0</pose>
+        <geometry><box><size>0.04 0.04 0.2</size></box></geometry>
+      </collision>
+      <visual name="port_6">
+        <pose>0 0.73 1.1 0 0 0</pose>
+        <geometry><box><size>0.04 0.04 0.2</size></box></geometry>
+        <material>
+          <ambient>0.8 0.03 0.03 1</ambient>
+          <diffuse>0.8 0.03 0.03 1</diffuse>
+        </material>
+      </visual>
+      <collision name="port_7_collision">
+        <pose>0 0.73 1.25 0 0 0</pose>
+        <geometry><box><size>0.04 0.04 0.1</size></box></geometry>
+      </collision>
+      <visual name="port_7">
+        <pose>0 0.73 1.25 0 0 0</pose>
+        <geometry><box><size>0.04 0.04 0.1</size></box></geometry>
+        <material>
+          <ambient>0.03 0.03 0.03 1</ambient>
+          <diffuse>0.03 0.03 0.03 1</diffuse>
+        </material>
+      </visual>
+      <collision name="port_8_collision">
+        <pose>0 0.73 1.4 0 0 0</pose>
+        <geometry><box><size>0.04 0.04 0.2</size></box></geometry>
+      </collision>
+      <visual name="port_8">
+        <pose>0 0.73 1.4 0 0 0</pose>
+        <geometry><box><size>0.04 0.04 0.2</size></box></geometry>
+        <material>
+          <ambient>0.8 0.03 0.03 1</ambient>
+          <diffuse>0.8 0.03 0.03 1</diffuse>
+        </material>
+      </visual>
+      <collision name="starboard_foot_collision">
+        <pose>0 -0.73 0.05 0 0 0</pose>
+        <geometry><box><size>0.04 0.04 0.1</size></box></geometry>
+      </collision>
+      <visual name="starboard_foot">
+        <pose>0 -0.73 0.05 0 0 0</pose>
+        <geometry><box><size>0.04 0.04 0.1</size></box></geometry>
+        <material>
+          <ambient>0.95 0.95 0.95 1</ambient>
+          <diffuse>0.95 0.95 0.95 1</diffuse>
+        </material>
+      </visual>
+      <collision name="starboard_0_collision">
+        <pose>0 -0.73 0.2 0 0 0</pose>
+        <geometry><box><size>0.04 0.04 0.2</size></box></geometry>
+      </collision>
+      <visual name="starboard_0">
+        <pose>0 -0.73 0.2 0 0 0</pose>
+        <geometry><box><size>0.04 0.04 0.2</size></box></geometry>
+        <material>
+          <ambient>0.05 0.75 0.1 1</ambient>
+          <diffuse>0.05 0.75 0.1 1</diffuse>
+        </material>
+      </visual>
+      <collision name="starboard_1_collision">
+        <pose>0 -0.73 0.35 0 0 0</pose>
+        <geometry><box><size>0.04 0.04 0.1</size></box></geometry>
+      </collision>
+      <visual name="starboard_1">
+        <pose>0 -0.73 0.35 0 0 0</pose>
+        <geometry><box><size>0.04 0.04 0.1</size></box></geometry>
+        <material>
+          <ambient>0.03 0.03 0.03 1</ambient>
+          <diffuse>0.03 0.03 0.03 1</diffuse>
+        </material>
+      </visual>
+      <collision name="starboard_2_collision">
+        <pose>0 -0.73 0.5 0 0 0</pose>
+        <geometry><box><size>0.04 0.04 0.2</size></box></geometry>
+      </collision>
+      <visual name="starboard_2">
+        <pose>0 -0.73 0.5 0 0 0</pose>
+        <geometry><box><size>0.04 0.04 0.2</size></box></geometry>
+        <material>
+          <ambient>0.05 0.75 0.1 1</ambient>
+          <diffuse>0.05 0.75 0.1 1</diffuse>
+        </material>
+      </visual>
+      <collision name="starboard_3_collision">
+        <pose>0 -0.73 0.65 0 0 0</pose>
+        <geometry><box><size>0.04 0.04 0.1</size></box></geometry>
+      </collision>
+      <visual name="starboard_3">
+        <pose>0 -0.73 0.65 0 0 0</pose>
+        <geometry><box><size>0.04 0.04 0.1</size></box></geometry>
+        <material>
+          <ambient>0.03 0.03 0.03 1</ambient>
+          <diffuse>0.03 0.03 0.03 1</diffuse>
+        </material>
+      </visual>
+      <collision name="starboard_4_collision">
+        <pose>0 -0.73 0.8 0 0 0</pose>
+        <geometry><box><size>0.04 0.04 0.2</size></box></geometry>
+      </collision>
+      <visual name="starboard_4">
+        <pose>0 -0.73 0.8 0 0 0</pose>
+        <geometry><box><size>0.04 0.04 0.2</size></box></geometry>
+        <material>
+          <ambient>0.05 0.75 0.1 1</ambient>
+          <diffuse>0.05 0.75 0.1 1</diffuse>
+        </material>
+      </visual>
+      <collision name="starboard_5_collision">
+        <pose>0 -0.73 0.95 0 0 0</pose>
+        <geometry><box><size>0.04 0.04 0.1</size></box></geometry>
+      </collision>
+      <visual name="starboard_5">
+        <pose>0 -0.73 0.95 0 0 0</pose>
+        <geometry><box><size>0.04 0.04 0.1</size></box></geometry>
+        <material>
+          <ambient>0.03 0.03 0.03 1</ambient>
+          <diffuse>0.03 0.03 0.03 1</diffuse>
+        </material>
+      </visual>
+      <collision name="starboard_6_collision">
+        <pose>0 -0.73 1.1 0 0 0</pose>
+        <geometry><box><size>0.04 0.04 0.2</size></box></geometry>
+      </collision>
+      <visual name="starboard_6">
+        <pose>0 -0.73 1.1 0 0 0</pose>
+        <geometry><box><size>0.04 0.04 0.2</size></box></geometry>
+        <material>
+          <ambient>0.05 0.75 0.1 1</ambient>
+          <diffuse>0.05 0.75 0.1 1</diffuse>
+        </material>
+      </visual>
+      <collision name="starboard_7_collision">
+        <pose>0 -0.73 1.25 0 0 0</pose>
+        <geometry><box><size>0.04 0.04 0.1</size></box></geometry>
+      </collision>
+      <visual name="starboard_7">
+        <pose>0 -0.73 1.25 0 0 0</pose>
+        <geometry><box><size>0.04 0.04 0.1</size></box></geometry>
+        <material>
+          <ambient>0.03 0.03 0.03 1</ambient>
+          <diffuse>0.03 0.03 0.03 1</diffuse>
+        </material>
+      </visual>
+      <collision name="starboard_8_collision">
+        <pose>0 -0.73 1.4 0 0 0</pose>
+        <geometry><box><size>0.04 0.04 0.2</size></box></geometry>
+      </collision>
+      <visual name="starboard_8">
+        <pose>0 -0.73 1.4 0 0 0</pose>
+        <geometry><box><size>0.04 0.04 0.2</size></box></geometry>
+        <material>
+          <ambient>0.05 0.75 0.1 1</ambient>
+          <diffuse>0.05 0.75 0.1 1</diffuse>
+        </material>
+      </visual>
+      <collision name="top_collision">
+        <pose>0 0 1.53 0 0 0</pose>
+        <geometry><box><size>0.04 1.5 0.06</size></box></geometry>
+      </collision>
+      <visual name="top">
+        <pose>0 0 1.53 0 0 0</pose>
+        <geometry><box><size>0.04 1.5 0.06</size></box></geometry>
+        <material>
+          <ambient>0.03 0.03 0.03 1</ambient>
+          <diffuse>0.03 0.03 0.03 1</diffuse>
+        </material>
+      </visual>
+    </link>
+  </model>
+</sdf>

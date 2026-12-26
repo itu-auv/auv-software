@@ -1,0 +1,17 @@
+<?xml version="1.0"?>
+<sdf version="1.9">
+  <!-- SAUVC 2027 rule 9.2: target zone, green mat, 8 x 2 m -->
+  <model name="sauvc_target_mat">
+    <static>true</static>
+    <link name="link">
+      <visual name="mat">
+        <pose>0 0 0.002 0 0 0</pose>
+        <geometry><box><size>8 2 0.004</size></box></geometry>
+        <material>
+          <ambient>0.1 0.45 0.12 1</ambient>
+          <diffuse>0.1 0.45 0.12 1</diffuse>
+        </material>
+      </visual>
+    </link>
+  </model>
+</sdf>
