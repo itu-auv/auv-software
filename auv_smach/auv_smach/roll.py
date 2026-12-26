@@ -32,6 +32,16 @@ class DvlOdometryServiceEnableState(smach_ros.ServiceState):
             request=SetBool.Request(data=req),
         )
 
+class ModelOdometryServiceEnableState(smach_ros.ServiceState):
+    def __init__(self, req: bool):
+        smach_ros.ServiceState.__init__(
+            self,
+            get_node(),
+            "model_to_odom_node/enable",
+            SetBool,
+            request=SetBool.Request(data=req),
+        )
+
 
 class PitchCorrection(smach.State):
     def __init__(self, fixed_torque=2.0, rate_hz=20, timeout_s=5.0):
@@ -280,6 +290,15 @@ class TwoRollState(smach.StateMachine):
                 "DISABLE_DVL_ODOM",
                 DvlOdometryServiceEnableState(req=False),
                 transitions={
+                    "succeeded": "DISABLE_MODEL_ODOM",
+                    "preempted": "preempted",
+                    "aborted": "aborted",
+                },
+            )
+            smach.StateMachine.add(
+                "DISABLE_MODEL_ODOM",
+                ModelOdometryServiceEnableState(req=False),
+                transitions={
                     "succeeded": "WAIT_FOR_PITCH_CORRECTION",
                     "preempted": "preempted",
                     "aborted": "aborted",
@@ -324,6 +343,15 @@ class TwoRollState(smach.StateMachine):
             smach.StateMachine.add(
                 "ENABLE_DVL_ODOM",
                 DvlOdometryServiceEnableState(req=True),
+                transitions={
+                    "succeeded": "ENABLE_MODEL_ODOM",
+                    "preempted": "preempted",
+                    "aborted": "aborted",
+                },
+            )
+            smach.StateMachine.add(
+                "ENABLE_MODEL_ODOM",
+                ModelOdometryServiceEnableState(req=True),
                 transitions={
                     "succeeded": "WAIT_FOR_DVL_ODOM_ENABLE",
                     "preempted": "preempted",
