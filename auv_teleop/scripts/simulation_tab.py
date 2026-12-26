@@ -10,7 +10,7 @@ from PyQt5.QtWidgets import (
 )
 from PyQt5.QtCore import Qt
 import subprocess
-from auv_common_lib.ros import get_node, sim_time_arg
+from auv_common_lib.ros import get_node, get_param, sim_time_arg
 
 
 class SimulationTab(QWidget):
@@ -81,7 +81,9 @@ class SimulationTab(QWidget):
     def start_detection(self):
         simulated = get_node().get_parameter("use_sim_time").value
         package = "auv_sim_vision" if simulated else "auv_detection"
-        cmd = ["ros2", "launch", package, "tracker_robosub.launch"]
+        sauvc = simulated and get_param(get_node(), "~world", "pool") == "sauvc"
+        launch_file = "tracker_sauvc.launch" if sauvc else "tracker_robosub.launch"
+        cmd = ["ros2", "launch", package, launch_file]
         print(f"Executing: {' '.join(cmd)}")
         self.detect_process = subprocess.Popen(cmd)
 
