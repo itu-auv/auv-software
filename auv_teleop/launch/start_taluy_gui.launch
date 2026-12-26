@@ -19,16 +19,26 @@
         <remap from="clear_object_transforms" to="$(var namespace)/map/clear_object_transforms"/>
         <remap from="kde_map/clear" to="$(var namespace)/map/kde_map/clear"/>
       <remap from="power" to="$(var namespace)/mainboard/power_sensor/power" />
+        <remap from="propulsion_board/status" to="$(var namespace)/propulsion_board/status"/>
 
         <remap from="align_frame/cancel" to="$(var namespace)/control/align_frame/cancel"/>
         <remap from="reset_odometry" to="$(var namespace)/reset_odometry"/>
         <remap from="calibrate_imu" to="$(var namespace)/calibrate_imu"/>
+        <remap from="sim/set_enabled" to="$(var namespace)/sim/set_enabled"/>
         <remap from="vision/enable_all_camera_detections" to="$(var namespace)/vision/enable_all_camera_detections"/>
 
+        <param name="vehicle_namespace" value="$(var namespace)" />
         <param name="topic_imu" value="$(var namespace)/$(var imu_topic)" />
         <param name="topic_dvl_validity" value="$(var namespace)/$(var dvl_is_valid_topic)" />
+        <param name="topic_dvl_connection" value="$(var namespace)/sensors/dvl/connection_status" />
         <param name="topic_pressure" value="$(var namespace)/sensors/external_pressure_sensor/depth" />
         <param name="topic_camera_bottom" value="$(var namespace)/cameras/cam_bottom/image_raw" />
         <param name="topic_camera_front" value="$(var namespace)/cameras/cam_front/image_raw" />
+        <param name="topic_camera_torpedo" value="$(var namespace)/cameras/cam_torpedo/image_raw" />
+        <param name="topic_camera_realsense" value="$(eval &quot;'$(var namespace)/camera/depth/image_raw' if '$(var use_sim_time)' == 'true' else '$(var namespace)/camera/depth/image_rect_raw'&quot;)" />
+        <param name="topic_detection_front" value="/yolo_image_front/compressed" />
+        <param name="topic_detection_bottom" value="/yolo_image_bottom/compressed" />
+        <param name="topic_detection_mask" value="/yolo_image_seg/compressed" />
+        <param name="topic_detection_torpedo" value="/yolo_image_torpedo/compressed" />
     </node>
 </launch>
