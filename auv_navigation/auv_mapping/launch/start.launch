@@ -65,24 +65,15 @@
       <remap from="get_premap" to="map/get_premap" />
     </node>
 
+    <node pkg="auv_mapping" exec="trajectory_publisher.py" name="trajectory_publisher_node">
 
-    <node pkg="auv_mapping" exec="gate_trajectory_publisher.py" name="gate_trajectory_publisher">
-      <param name="robot_base_frame" value="$(var namespace)/base_link" />
-      <remap from="toggle_coin_flip_rescuer" to="toggle_coin_flip_rescuer" />
-      <remap from="odometry" to="odometry" />
-      <remap from="toggle_gate_trajectory" to="toggle_gate_trajectory" />
+      <param name="config_file" value="$(find-pkg-share auv_mapping)/config/trajectory_config.json" />
+
       <remap from="set_object_transform" to="map/set_object_transform" />
     </node>
 
     <node pkg="auv_mapping" exec="acoustic_transmitter.py" name="acoustic_transmitter">
       <remap from="modem/data/tx" to="modem/data/tx" />
-    </node>
-
-    <node pkg="auv_mapping" exec="bin_trajectory_publisher.py" name="bin_trajectory_publisher">
-      <param from="$(find-pkg-share auv_mapping)/config/bin_trajectory_publisher_params.yaml" />
-      <param name="robot_frame" value="$(var namespace)/base_link" />
-      <remap from="toggle_bin_trajectory" to="toggle_bin_trajectory" />
-      <remap from="set_object_transform" to="map/set_object_transform" />
     </node>
 
     <node pkg="auv_mapping" exec="kde_object_mapper.py" name="kde_object_mapper" output="screen">
@@ -118,22 +109,6 @@
       </node>
     </group>
 
-    <node pkg="auv_mapping" exec="torpedo_frame_publisher.py" name="torpedo_frame_publisher" output="screen">
-      <param name="robot_frame" value="$(var namespace)/base_link" />
-      <param name="torpedo_frame" value="$(var torpedo_frame)" />
-      <param name="torpedo_realsense_frame" value="$(var torpedo_realsense_frame)" />
-      <param name="torpedo_hole_frame" value="$(var torpedo_hole_frame)" />
-      <remap from="set_transform_torpedo_target_frame" to="set_transform_torpedo_target_frame" />
-      <remap from="set_transform_torpedo_realsense_target_frame" to="set_transform_torpedo_realsense_target_frame" />
-      <remap from="set_transform_torpedo_hole_target_frame" to="set_transform_torpedo_hole_target_frame" />
-      <remap from="set_object_transform" to="map/set_object_transform" />
-    </node>
-
-    <node pkg="auv_mapping" exec="octagon_trajectory_publisher.py" name="octagon_trajectory_publisher">
-      <param name="robot_frame" value="$(var namespace)/base_link" />
-      <remap from="set_transform_octagon_frame" to="set_transform_octagon_frame" />
-      <remap from="set_object_transform" to="map/set_object_transform" />
-    </node>
 
   </group>
 </launch>
