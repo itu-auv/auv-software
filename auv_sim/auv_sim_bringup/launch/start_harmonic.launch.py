@@ -8,6 +8,7 @@ import math
 import xml.etree.ElementTree as ET
 
 from ament_index_python.packages import get_package_prefix, get_package_share_directory
+from auv_sim_bringup import sauvc
 from launch import LaunchDescription
 from launch.actions import (
     DeclareLaunchArgument,
@@ -114,21 +115,8 @@ def start(context):
         "octagon_table": (13.0, -4.25, 0.0),
         "slalom": (0.15, -13.3, -0.12),
     }
-    start = (
-        starts[LaunchConfiguration("start").perform(context)]
-        if LaunchConfiguration("world").perform(context) == "pool"
-        else (0.0, 0.0, 0.0)
-    )
-    x, y, yaw = (
-        float(LaunchConfiguration(name).perform(context) or default)
-        for name, default in zip(("x", "y", "yaw"), start)
-    )
-    pose.text = (
-        f"{x} {y} {float(LaunchConfiguration('initial_z').perform(context))} 0 0 {yaw}"
-    )
-    model = ET.tostring(entity, encoding="unicode")
     world_name = LaunchConfiguration("world").perform(context)
-    if world_name not in ("taluy_harmonic", "pool"):
+    if world_name not in ("taluy_harmonic", "pool", "sauvc"):
         raise RuntimeError("Unknown gz-sim world: " + world_name)
     sim_share = Path(get_package_share_directory("auv_sim_description"))
     filename = (
@@ -137,6 +125,23 @@ def start(context):
         else world_name + "_harmonic.sdf"
     )
     world = (sim_share / "worlds" / filename).read_text()
+    start_name = LaunchConfiguration("start").perform(context)
+    if world_name == "pool":
+        start = starts[start_name or "gate"]
+    elif world_name == "sauvc":
+        seed = sauvc.parse_seed(LaunchConfiguration("layout_seed").perform(context))
+        world = sauvc.arrange(world, seed)
+        start = sauvc.start_pose(sauvc.poses(world), start_name or "starting_zone")
+    else:
+        start = (0.0, 0.0, 0.0)
+    x, y, yaw = (
+        float(LaunchConfiguration(name).perform(context) or default)
+        for name, default in zip(("x", "y", "yaw"), start)
+    )
+    pose.text = (
+        f"{x} {y} {float(LaunchConfiguration('initial_z').perform(context))} 0 0 {yaw}"
+    )
+    model = ET.tostring(entity, encoding="unicode")
     world = world.replace(
         "taluy::taluy/base_link", f"{namespace}::{namespace}/base_link"
     )
@@ -223,8 +228,16 @@ def generate_launch_description():
             ),
             DeclareLaunchArgument(
                 "start",
-                default_value="gate",
-                description="pool world: start in front of gate, torpedo, bin, octagon, octagon_table or slalom",
+                default_value="",
+                description="where to start; pool: gate (default), torpedo, bin, octagon, "
+                "octagon_table or slalom; sauvc: starting_zone (default), gate, flares, "
+                "drums, surfacing or qualification_1..3",
+            ),
+            DeclareLaunchArgument(
+                "layout_seed",
+                default_value="",
+                description="sauvc world: empty for the rulebook drawing's layout, a number "
+                'for a repeatable random layout, or "random"',
             ),
             DeclareLaunchArgument(
                 "x", default_value="", description="overrides the start pose"

@@ -1,0 +1,41 @@
+<?xml version="1.0"?>
+<sdf version="1.9">
+  <!-- SAUVC 2027 rule 8.2: starting zone, 140 x 140 cm, marked on the water surface -->
+  <model name="sauvc_starting_zone">
+    <static>true</static>
+    <link name="link">
+      <visual name="left">
+        <pose>-0.685 0 0 0 0 0</pose>
+        <geometry><box><size>0.03 1.4 0.03</size></box></geometry>
+        <material>
+          <ambient>0.95 0.95 0.95 1</ambient>
+          <diffuse>0.95 0.95 0.95 1</diffuse>
+        </material>
+      </visual>
+      <visual name="right">
+        <pose>0.685 0 0 0 0 0</pose>
+        <geometry><box><size>0.03 1.4 0.03</size></box></geometry>
+        <material>
+          <ambient>0.95 0.95 0.95 1</ambient>
+          <diffuse>0.95 0.95 0.95 1</diffuse>
+        </material>
+      </visual>
+      <visual name="near">
+        <pose>0 -0.685 0 0 0 0</pose>
+        <geometry><box><size>1.4 0.03 0.03</size></box></geometry>
+        <material>
+          <ambient>0.95 0.95 0.95 1</ambient>
+          <diffuse>0.95 0.95 0.95 1</diffuse>
+        </material>
+      </visual>
+      <visual name="far">
+        <pose>0 0.685 0 0 0 0</pose>
+        <geometry><box><size>1.4 0.03 0.03</size></box></geometry>
+        <material>
+          <ambient>0.95 0.95 0.95 1</ambient>
+          <diffuse>0.95 0.95 0.95 1</diffuse>
+        </material>
+      </visual>
+    </link>
+  </model>
+</sdf>

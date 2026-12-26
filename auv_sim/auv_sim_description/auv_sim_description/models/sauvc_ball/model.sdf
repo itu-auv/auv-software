@@ -1,0 +1,31 @@
+<?xml version="1.0"?>
+<sdf version="1.9">
+  <!-- SAUVC 2027 rule 9.2: ball to drop in a drum, 3.5-4.5 cm wide, at most 200 g; brought by the team -->
+  <model name="sauvc_ball">
+    <link name="link">
+      <inertial>
+        <mass>0.066</mass>
+        <inertia><ixx>1.056e-05</ixx><iyy>1.056e-05</iyy><izz>1.056e-05</izz></inertia>
+      </inertial>
+      <collision name="ball_collision">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry><sphere><radius>0.02</radius></sphere></geometry>
+      </collision>
+      <visual name="ball">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry><sphere><radius>0.02</radius></sphere></geometry>
+        <material>
+          <ambient>0.85 0.05 0.6 1</ambient>
+          <diffuse>0.85 0.05 0.6 1</diffuse>
+        </material>
+      </visual>
+    </link>
+    <!-- a 100 g ball: the mass is its weight in water, and the drag lets it sink at 1.5 m/s -->
+    <plugin filename="gz-sim-hydrodynamics-system" name="gz::sim::systems::Hydrodynamics">
+      <link_name>link</link_name>
+      <xUabsU>-0.304</xUabsU>
+      <yVabsV>-0.304</yVabsV>
+      <zWabsW>-0.304</zWabsW>
+    </plugin>
+  </model>
+</sdf>

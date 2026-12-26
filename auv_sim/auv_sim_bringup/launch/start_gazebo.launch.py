@@ -5,10 +5,12 @@ import tempfile
 import yaml
 
 from ament_index_python.packages import get_package_share_directory
+from auv_sim_bringup import sauvc
 from launch import LaunchDescription
 from launch.actions import (
     DeclareLaunchArgument,
     IncludeLaunchDescription,
+    LogInfo,
     OpaqueFunction,
     RegisterEventHandler,
 )
@@ -27,16 +29,29 @@ def start(context):
     world = LaunchConfiguration("world").perform(context)
     if namespace not in ("taluy", "taluy_mini") or world not in (
         "pool",
+        "sauvc",
         "taluy_harmonic",
     ):
         raise ValueError(
-            "supported namespaces: taluy, taluy_mini; worlds: pool, taluy_harmonic"
+            "supported namespaces: taluy, taluy_mini; worlds: pool, sauvc, taluy_harmonic"
         )
+    mocks = {"pinger_mode": LaunchConfiguration("pinger_mode")}
+    layout_seed, notes = "", []
+    if world == "sauvc":
+        # pick "random" here, so that Gazebo and the pinger get the same layout
+        seed = sauvc.parse_seed(LaunchConfiguration("layout_seed").perform(context))
+        layout_seed = "" if seed is None else str(seed)
+        worlds = Path(get_package_share_directory("auv_sim_description")) / "worlds"
+        layout = sauvc.arrange((worlds / "sauvc_harmonic.sdf").read_text(), seed)
+        mocks["pinger_position"] = list(sauvc.poses(layout)["sauvc_pinger"][:2])
+        mocks["ball_model"] = "sauvc_ball/model.sdf"
+        notes = [LogInfo(msg=f"SAUVC layout_seed: {layout_seed or 'drawing'}")]
     premap = LaunchConfiguration("premap").perform(context)
     if premap == "auto":
         # premaps are in odom, whose origin is the start pose
         moved = any(LaunchConfiguration(n).perform(context) for n in ("x", "y", "yaw"))
-        at_gate = LaunchConfiguration("start").perform(context) == "gate" and not moved
+        start_name = LaunchConfiguration("start").perform(context)
+        at_gate = start_name in ("", "gate") and not moved
         premap = "sim_pool" if world == "pool" and at_gate else "none"
     temporary = tempfile.TemporaryDirectory(prefix="auv-sim-chain-")
     root = Path(temporary.name)
@@ -112,7 +127,11 @@ def start(context):
                     / "start_taluy_gui.launch"
                 )
             ),
-            launch_arguments={"namespace": namespace, "use_sim_time": "true"}.items(),
+            launch_arguments={
+                "namespace": namespace,
+                "use_sim_time": "true",
+                "world": world,
+            }.items(),
             condition=IfCondition(LaunchConfiguration("use_taluy_gui")),
         ),
         Node(
@@ -188,7 +207,8 @@ def start(context):
             ]
         )
     return (
-        [SetParameter(name="use_sim_time", value=True)]
+        notes
+        + [SetParameter(name="use_sim_time", value=True)]
         + camera_nodes
         + [
             include(
@@ -201,6 +221,7 @@ def start(context):
                     "initial_z": LaunchConfiguration("initial_z"),
                     "clock_period": LaunchConfiguration("clock_period"),
                     "start": LaunchConfiguration("start"),
+                    "layout_seed": layout_seed,
                     "x": LaunchConfiguration("x"),
                     "y": LaunchConfiguration("y"),
                     "yaw": LaunchConfiguration("yaw"),
@@ -223,7 +244,7 @@ def start(context):
                     {
                         "world": world,
                         "use_sim_time": True,
-                        "pinger_mode": LaunchConfiguration("pinger_mode"),
+                        **mocks,
                     }
                 ],
                 output="screen",
@@ -299,8 +320,16 @@ def generate_launch_description():
             ),
             DeclareLaunchArgument(
                 "start",
-                default_value="gate",
-                description="pool world: start in front of gate, torpedo, bin, octagon, octagon_table or slalom",
+                default_value="",
+                description="where to start; pool: gate (default), torpedo, bin, octagon, "
+                "octagon_table or slalom; sauvc: starting_zone (default), gate, flares, "
+                "drums, surfacing or qualification_1..3",
+            ),
+            DeclareLaunchArgument(
+                "layout_seed",
+                default_value="",
+                description="sauvc world: empty for the rulebook drawing's layout, a number "
+                'for a repeatable random layout, or "random"',
             ),
             DeclareLaunchArgument(
                 "x", default_value="", description="overrides the start pose"

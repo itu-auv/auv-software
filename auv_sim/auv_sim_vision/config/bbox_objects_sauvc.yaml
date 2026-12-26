@@ -1,0 +1,133 @@
+# SAUVC 2027 props for the simulated trackers. Sizes are the models' in auv_sim_description/models/sauvc_*.
+# The class ids are ours: no network has been trained on these props yet.
+# occludes: false lets other props be seen through an opening (gate, frame, drum) or on top of the mat.
+cameras:
+  front:
+    image_topic: "/{ns}/cameras/cam_front/image_raw"
+    camera_info_topic: "/{ns}/cameras/cam_front/camera_info"
+    optical_frame: "{ns}/base_link/front_camera_optical_link_stabilized"
+    result_topic: "/yolo_result_front"
+    image_out_topic: "/yolo_image_front"
+
+  bottom:
+    image_topic: "/{ns}/cameras/cam_bottom/image_raw"
+    camera_info_topic: "/{ns}/cameras/cam_bottom/camera_info"
+    optical_frame: "{ns}/base_link/bottom_camera_optical_link"
+    result_topic: "/yolo_result_bottom"
+    image_out_topic: "/yolo_image_bottom"
+
+  realsense:
+    image_topic: "/{ns}/camera/color/image_raw"
+    camera_info_topic: "/{ns}/camera/color/camera_info"
+    optical_frame: "{ns}/camera_depth_optical_frame"
+    result_topic: "/yolo_result_realsense"
+    image_out_topic: "/yolo_image_realsense"
+
+objects:
+  - class_id: 0
+    name: gate
+    cameras: [front, realsense]
+    gazebo_model: sauvc_gate
+    occludes: false
+    offset: [0, 0, 0.78]
+    boundary:
+      shape: rect
+      args: [0, 0.75, 0.78]
+
+  - class_id: 1
+    name: orange_flare
+    cameras: [front, realsense]
+    gazebo_model: sauvc_orange_flare
+    offset: [0, 0, 0.75]
+    boundary:
+      shape: cylinder
+      args: [0.075, 0.075, 0.75]
+
+  - class_id: 2
+    name: red_flare
+    cameras: [front, realsense]
+    gazebo_model: sauvc_flare_red
+    offset: [0, 0, 0.4]
+    boundary:
+      shape: cylinder
+      args: [0.008, 0.008, 0.4]
+
+  - class_id: 3
+    name: yellow_flare
+    cameras: [front, realsense]
+    gazebo_model: sauvc_flare_yellow
+    offset: [0, 0, 0.4]
+    boundary:
+      shape: cylinder
+      args: [0.008, 0.008, 0.4]
+
+  - class_id: 4
+    name: blue_flare
+    cameras: [front, realsense]
+    gazebo_model: sauvc_flare_blue
+    offset: [0, 0, 0.4]
+    boundary:
+      shape: cylinder
+      args: [0.008, 0.008, 0.4]
+
+  - class_id: 5
+    name: blue_drum
+    cameras: [front, realsense, bottom]
+    gazebo_model: sauvc_drum_blue
+    occludes: false
+    offset: [0, 0, 0.15]
+    boundary:
+      shape: cylinder
+      args: [0.3, 0.3, 0.15]
+
+  - class_id: 6
+    name: red_drum
+    cameras: [front, realsense, bottom]
+    gazebo_model: sauvc_drum_red
+    occludes: false
+    match_prefix: true
+    offset: [0, 0, 0.15]
+    boundary:
+      shape: cylinder
+      args: [0.3, 0.3, 0.15]
+
+  - class_id: 7
+    name: target_mat
+    cameras: [front, realsense, bottom]
+    gazebo_model: sauvc_target_mat
+    occludes: false
+    offset: [0, 0, 0]
+    boundary:
+      shape: rect
+      args: [4, 1, 0]
+
+  - class_id: 8
+    name: surfacing_square
+    cameras: [front, realsense]
+    gazebo_model: sauvc_surfacing_square
+    occludes: false
+    offset: [0, 0, -0.13]
+    boundary:
+      shape: box
+      args: [1, 1, 0.17]
+
+  - class_id: 9
+    name: qualification_gate
+    cameras: [front, realsense]
+    gazebo_model: sauvc_qualification_gate
+    occludes: false
+    match_prefix: true
+    offset: [0, 0, -0.49]
+    boundary:
+      shape: rect
+      args: [0, 0.75, 0.51]
+
+  - class_id: 10
+    name: ball
+    cameras: [bottom]
+    gazebo_model: mock_ball
+    match_prefix: true
+    offset: [0, 0, 0]
+    boundary:
+      shape: box
+      args: [0.02, 0.02, 0.02]
