@@ -30,14 +30,12 @@ from std_msgs.msg import Bool
 from auv_msgs.srv import (
     SetDepth,
     AlignFrameController,
-    SetObjectTransform,
 )
 from robot_localization.srv import SetPose
 
 SetDepthRequest = SetDepth.Request
 SetDepthResponse = SetDepth.Response
 AlignFrameControllerResponse = AlignFrameController.Response
-SetObjectTransformRequest = SetObjectTransform.Request
 SetPoseRequest = SetPose.Request
 from tf_transformations import (
     quaternion_from_euler,
@@ -162,9 +160,9 @@ class ReferencePosePublisherNode(Node):
             SetPose, self.resolve_service_name("set_pose"), req
         )
 
-        # Service to broadcast cmd_pose as a frame
-        self.set_object_transform_service = lambda req: self._control_clients.service(
-            SetObjectTransform, self.resolve_service_name("set_object_transform"), req
+        # Publisher to broadcast cmd_pose as a frame
+        self.set_object_transform_pub = self.create_publisher(
+            TransformStamped, "fixed_object_transforms", 10
         )
 
         # publishers
@@ -866,9 +864,7 @@ class ReferencePosePublisherNode(Node):
             transform.transform.translation.z = cmd_pose.pose.position.z
             transform.transform.rotation = cmd_pose.pose.orientation
 
-            req = SetObjectTransformRequest()
-            req.transform = transform
-            self.set_object_transform_service(req)
+            self.set_object_transform_pub.publish(transform)
         except Exception as e:
             log_throttle(self, "warning", 5.0, f"Failed to publish cmd_pose frame: {e}")
 

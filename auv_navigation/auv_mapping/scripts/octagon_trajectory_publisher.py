@@ -2,7 +2,7 @@
 
 import numpy as np
 import rclpy
-from auv_common_lib.ros import get_param, service_client, Rate
+from auv_common_lib.ros import get_param, Rate
 from auv_common_lib import ros
 from rclpy.node import Node
 from rclpy.duration import Duration
@@ -11,7 +11,6 @@ import tf2_ros
 import tf_transformations
 from geometry_msgs.msg import Pose, TransformStamped
 from std_srvs.srv import SetBool
-from auv_msgs.srv import SetObjectTransform
 
 
 class OctagonTransformServiceNode(Node):
@@ -21,10 +20,9 @@ class OctagonTransformServiceNode(Node):
         self.tf_buffer = tf2_ros.Buffer()
         self.tf_listener = tf2_ros.TransformListener(self.tf_buffer, self)
 
-        self.set_object_transform_service = service_client(
-            self, SetObjectTransform, "set_object_transform"
+        self.set_object_transform_pub = self.create_publisher(
+            TransformStamped, "fixed_object_transforms", 10
         )
-        self.set_object_transform_service.wait_for_service()
 
         self.odom_frame = "odom"
         self.robot_frame = get_param(self, "~robot_frame", "taluy/base_link")
@@ -86,13 +84,8 @@ class OctagonTransformServiceNode(Node):
         return t
 
     def send_transform(self, transform):
-        req = SetObjectTransform.Request()
-        req.transform = transform
-        resp = self.set_object_transform_service.call(req)
-        if not resp.success:
-            self.get_logger().warning(
-                f"Failed to set transform for {transform.child_frame_id}: {resp.message}"
-            )
+        self.set_object_transform_pub.publish(transform)
+            
 
     def lookup_pose(self, frame_name: str):
         try:

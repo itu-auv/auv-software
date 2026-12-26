@@ -52,8 +52,8 @@
       <param name="distance_threshold" value="4.0" />
       <param name="base_link_frame" value="$(var namespace)/base_link" />
 
-      <remap from="set_object_transform" to="map/set_object_transform" />
       <remap from="clear_object_transforms" to="map/clear_object_transforms" />
+      <remap from="fixed_object_transforms" to="map/fixed_object_transforms" />
       <remap from="object_transform_updates" to="map/object_transform_updates" />
     </node>
 
@@ -71,7 +71,7 @@
       <remap from="toggle_coin_flip_rescuer" to="toggle_coin_flip_rescuer" />
       <remap from="odometry" to="odometry" />
       <remap from="toggle_gate_trajectory" to="toggle_gate_trajectory" />
-      <remap from="set_object_transform" to="map/set_object_transform" />
+      <remap from="fixed_object_transforms" to="map/fixed_object_transforms" />
     </node>
 
     <node pkg="auv_mapping" exec="acoustic_transmitter.py" name="acoustic_transmitter">
@@ -82,7 +82,7 @@
       <param from="$(find-pkg-share auv_mapping)/config/bin_trajectory_publisher_params.yaml" />
       <param name="robot_frame" value="$(var namespace)/base_link" />
       <remap from="toggle_bin_trajectory" to="toggle_bin_trajectory" />
-      <remap from="set_object_transform" to="map/set_object_transform" />
+      <remap from="fixed_object_transforms" to="map/fixed_object_transforms" />
     </node>
 
     <node pkg="auv_mapping" exec="kde_object_mapper.py" name="kde_object_mapper" output="screen">
@@ -97,7 +97,7 @@
       <param name="grid_resolution" value="0.05" />
       <param name="premap_path" value="$(var premap_file)" />
       <param name="object_classes" value="[gate_search_rescue_link, gate_survey_repair_link, slalom_red_pipe_link, slalom_white_pipe_link, torpedo_map_link, bin_basket_front_link, octagon_link]" />
-      <remap from="set_object_transform" to="map/set_object_transform" />
+      <remap from="fixed_object_transforms" to="map/fixed_object_transforms" />
       <remap from="kde_map/clear" to="map/kde_map/clear" />
     </node>
 
@@ -126,13 +126,13 @@
       <remap from="set_transform_torpedo_target_frame" to="set_transform_torpedo_target_frame" />
       <remap from="set_transform_torpedo_realsense_target_frame" to="set_transform_torpedo_realsense_target_frame" />
       <remap from="set_transform_torpedo_hole_target_frame" to="set_transform_torpedo_hole_target_frame" />
-      <remap from="set_object_transform" to="map/set_object_transform" />
+      <remap from="fixed_object_transforms" to="map/fixed_object_transforms" />
     </node>
 
     <node pkg="auv_mapping" exec="octagon_trajectory_publisher.py" name="octagon_trajectory_publisher">
       <param name="robot_frame" value="$(var namespace)/base_link" />
       <remap from="set_transform_octagon_frame" to="set_transform_octagon_frame" />
-      <remap from="set_object_transform" to="map/set_object_transform" />
+      <remap from="fixed_object_transforms" to="map/fixed_object_transforms" />
     </node>
 
   </group>
