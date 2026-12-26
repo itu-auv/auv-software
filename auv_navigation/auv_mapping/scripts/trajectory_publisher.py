@@ -1140,6 +1140,10 @@ class TrajectoryPublisherNode(Node):
             if frame_name is None:
                 return None
 
+
+            if frame_name == "{robot_frame}":
+                frame_name = robot_frame
+
             return self.lookup_transform(world_frame, frame_name)
 
         if generator_type == "fixed_offset":
@@ -1363,7 +1367,11 @@ class TrajectoryPublisherNode(Node):
                 previous_config = config
 
             world_frame = config["world_frame"]
-            robot_frame = config["robot_frame"]
+            namespace = self.get_namespace().strip("/") or "taluy"
+
+            robot_frame = config["robot_frame"].replace(
+                "{namespace}", namespace
+            )
 
             for group_name in list(last_run):
 

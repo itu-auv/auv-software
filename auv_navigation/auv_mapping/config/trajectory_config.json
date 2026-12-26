@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "world_frame": "odom",
-  "robot_frame": "taluy/base_link",
+  "robot_frame": "{namespace}/base_link",
   "groups": {
     "gate": {
       "rate_hz": 2.0,
@@ -38,7 +38,7 @@
         "rescuer": {
           "type": "fixed_offset",
           "inputs": {
-            "reference": "taluy/base_link"
+            "reference": "{robot_frame}"
           },
           "outputs": {
             "frame": "coin_flip_rescuer"
@@ -307,7 +307,7 @@
             "position": "bin_basket_front_link",
             "z_reference": "torpedo_target_realsense",
             "orientation_reference": "torpedo_target_realsense",
-            "fallback_z_reference": "taluy/base_link",
+            "fallback_z_reference": "{robot_frame}",
             "fallback_orientation_reference": "odom"
           },
           "outputs": {
