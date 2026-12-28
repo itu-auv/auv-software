@@ -152,6 +152,7 @@ def start(context):
                     remappings=[
                         ("image", "image_raw"),
                         ("image_rect", "image_rect_color"),
+                        ("image_rect/compressed", "image_rect_color/compressed"),
                     ],
                 ),
             ]

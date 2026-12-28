@@ -2,6 +2,7 @@
   <arg name="namespace" default="taluy" />
   <arg name="name" default="cam_torpedo" />
   <arg name="compressed" default="true" />
+  <arg name="jpeg_quality" default="80" />
   <arg name="verbose" default="true" />
   <arg name="pub_camera_info" default="true" />
   <!-- RTSP Parameters -->
@@ -32,6 +33,7 @@
       <!-- ROS 2 image_transport wants the node name as the parameter prefix and
            launch does not allow if/unless on <param>, so pick the list with $(eval). -->
       <param name="$(var name).image_raw.enable_pub_plugins" value="$(eval &quot;'[image_transport/raw, image_transport/compressed]' if '$(var compressed)' == 'true' else '[image_transport/raw]'&quot;)" />
+      <param name=".$(var name).image_raw.compressed.jpeg_quality" value="$(var jpeg_quality)" />
       <param name="verbose" type="bool" value="$(var verbose)" />
       <param name="pub_camera_info" value="$(var pub_camera_info)" />
 
@@ -54,5 +56,6 @@
 
   <include file="$(find-pkg-share auv_cam)/launch/inc/image_proc.launch.xml">
     <arg name="camera_namespace" value="$(var namespace)/cameras/$(var name)" />
+    <arg name="jpeg_quality" value="$(var jpeg_quality)" />
   </include>
 </launch>

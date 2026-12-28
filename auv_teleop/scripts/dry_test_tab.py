@@ -206,9 +206,9 @@ class DryTestTab(QWidget):
 
         for label, key in cam_specs:
             snap = self.bridge.get_snapshot(key)
-            info = self.bridge.get_camera_info(key)
+            info = snap["payload"]
             if snap["alive"] and snap["hz"] > 0.0:
-                res = f"{info['width']}×{info['height']}" if info["width"] > 0 else "aktif"
+                res = f"{info['width']}×{info['height']}" if info.get("width", 0) > 0 else "aktif"
                 rows.append((label, snap["topic"], "PASS", f"{snap['hz']:.1f} Hz", f"{res} görüntü akışı stabil."))
             else:
                 rows.append((label, snap["topic"], "FAIL", "0.0 Hz", "3.0 saniyedir frame alınamadı (timeout)."))

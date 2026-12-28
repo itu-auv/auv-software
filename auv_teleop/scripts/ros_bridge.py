@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Direct ROS 2 topic subscriptions, lazy camera decoding, and async service engine."""
+"""Direct ROS 2 topic subscriptions and async service engine."""
 
 from collections import deque
 from concurrent.futures import ThreadPoolExecutor
@@ -9,18 +9,9 @@ import math
 import subprocess
 import threading
 import time
-from typing import Any, Callable, Dict, List, Optional, Tuple
+from typing import Any, Callable, Dict, Optional, Tuple
 
-import numpy as np
 from PyQt5.QtCore import QObject, pyqtSignal
-from PyQt5.QtGui import QImage
-
-try:
-    import cv2
-
-    HAS_CV2 = True
-except ImportError:
-    HAS_CV2 = False
 
 try:
     import rclpy
@@ -30,7 +21,7 @@ try:
     from auv_common_lib import ros as auv_ros
     from auv_common_lib.ros import Rate, get_param, sim_time_arg
     from geometry_msgs.msg import Twist
-    from sensor_msgs.msg import BatteryState, CompressedImage, Image
+    from sensor_msgs.msg import BatteryState, CameraInfo
     from sensor_msgs.msg import Imu
     from std_msgs.msg import Bool, Float32, UInt16MultiArray
     from std_srvs.srv import Empty, SetBool, Trigger
@@ -116,146 +107,6 @@ class TopicMonitor:
             }
 
 
-@dataclass
-class RawFrameBuffer:
-    """Lazy-decoded camera frame stored as raw bytes inside ROS callbacks."""
-
-    lock: threading.Lock = field(default_factory=threading.Lock)
-    seq: int = 0
-    compressed: bool = False
-    encoding: str = ""
-    width: int = 0
-    height: int = 0
-    step: int = 0
-    data: bytes = b""
-    latency_ms: Optional[float] = None
-    cached_seq: int = -1
-    cached_qimage: Optional[QImage] = None
-
-    def update_raw(self, msg, latency_ms: Optional[float]):
-        raw_bytes = bytes(msg.data)
-        with self.lock:
-            self.seq += 1
-            self.compressed = False
-            self.encoding = str(msg.encoding)
-            self.width = int(msg.width)
-            self.height = int(msg.height)
-            self.step = int(msg.step)
-            self.data = raw_bytes
-            self.latency_ms = latency_ms
-
-    def update_compressed(self, msg, latency_ms: Optional[float]):
-        raw_bytes = bytes(msg.data)
-        with self.lock:
-            self.seq += 1
-            self.compressed = True
-            self.encoding = str(msg.format)
-            self.data = raw_bytes
-            self.latency_ms = latency_ms
-
-    def get_info(self) -> Dict[str, Any]:
-        with self.lock:
-            return {
-                "seq": self.seq,
-                "width": self.width,
-                "height": self.height,
-                "encoding": self.encoding,
-                "latency_ms": self.latency_ms,
-                "has_frame": bool(self.data),
-            }
-
-    def decode_qimage(self) -> Optional[QImage]:
-        """Convert buffered frame to QImage lazily on the UI thread."""
-        with self.lock:
-            if not self.data:
-                return None
-            if self.cached_seq == self.seq and self.cached_qimage is not None:
-                return self.cached_qimage
-            seq = self.seq
-            compressed = self.compressed
-            encoding = self.encoding.lower()
-            width = self.width
-            height = self.height
-            step = self.step
-            data = self.data
-
-        qimg: Optional[QImage] = None
-        try:
-            if compressed:
-                loaded = QImage.fromData(data)
-                if not loaded.isNull():
-                    qimg = loaded
-                    width, height = loaded.width(), loaded.height()
-                elif HAS_CV2:
-                    arr = np.frombuffer(data, dtype=np.uint8)
-                    bgr = cv2.imdecode(arr, cv2.IMREAD_COLOR)
-                    if bgr is not None:
-                        rgb = cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB)
-                        h, w, ch = rgb.shape
-                        qimg = QImage(
-                            rgb.data, w, h, ch * w, QImage.Format_RGB888
-                        ).copy()
-                        width, height = w, h
-            else:
-                if width <= 0 or height <= 0:
-                    return None
-                if encoding == "rgb8":
-                    stride = step or width * 3
-                    qimg = QImage(data, width, height, stride, QImage.Format_RGB888).copy()
-                elif encoding == "bgr8":
-                    stride = step or width * 3
-                    arr = np.frombuffer(data, dtype=np.uint8).reshape((height, stride))
-                    rgb = np.ascontiguousarray(arr[:, : width * 3].reshape((height, width, 3))[:, :, ::-1])
-                    qimg = QImage(rgb.data, width, height, width * 3, QImage.Format_RGB888).copy()
-                elif encoding == "rgba8":
-                    stride = step or width * 4
-                    qimg = QImage(data, width, height, stride, QImage.Format_RGBA8888).copy()
-                elif encoding == "bgra8":
-                    stride = step or width * 4
-                    arr = np.frombuffer(data, dtype=np.uint8).reshape((height, stride))
-                    rgba = arr[:, : width * 4].reshape((height, width, 4))
-                    rgb = np.ascontiguousarray(rgba[:, :, [2, 1, 0]])
-                    qimg = QImage(rgb.data, width, height, width * 3, QImage.Format_RGB888).copy()
-                elif encoding in ("mono8", "8uc1"):
-                    stride = step or width
-                    qimg = QImage(data, width, height, stride, QImage.Format_Grayscale8).copy()
-                elif encoding in ("16uc1", "mono16"):
-                    arr = np.frombuffer(data, dtype=np.uint16).reshape((height, width))
-                    finite_max = float(np.max(arr)) if arr.size else 1.0
-                    scale = 255.0 / max(finite_max, 1.0)
-                    gray = np.clip(arr.astype(np.float32) * scale, 0, 255).astype(np.uint8)
-                    if HAS_CV2:
-                        color = cv2.applyColorMap(gray, cv2.COLORMAP_TURBO)
-                        rgb = cv2.cvtColor(color, cv2.COLOR_BGR2RGB)
-                        qimg = QImage(rgb.data, width, height, width * 3, QImage.Format_RGB888).copy()
-                    else:
-                        gray_c = np.ascontiguousarray(gray)
-                        qimg = QImage(gray_c.data, width, height, width, QImage.Format_Grayscale8).copy()
-                elif encoding == "32fc1":
-                    arr = np.frombuffer(data, dtype=np.float32).reshape((height, width))
-                    clean = np.nan_to_num(arr, nan=0.0, posinf=0.0, neginf=0.0)
-                    vmax = float(np.percentile(clean[clean > 0], 98)) if np.any(clean > 0) else 1.0
-                    gray = np.clip(clean / max(vmax, 1e-3) * 255.0, 0, 255).astype(np.uint8)
-                    if HAS_CV2:
-                        color = cv2.applyColorMap(gray, cv2.COLORMAP_TURBO)
-                        rgb = cv2.cvtColor(color, cv2.COLOR_BGR2RGB)
-                        qimg = QImage(rgb.data, width, height, width * 3, QImage.Format_RGB888).copy()
-                    else:
-                        gray_c = np.ascontiguousarray(gray)
-                        qimg = QImage(gray_c.data, width, height, width, QImage.Format_Grayscale8).copy()
-        except Exception:
-            return None
-
-        if qimg is not None:
-            with self.lock:
-                self.cached_seq = seq
-                self.cached_qimage = qimg
-                if compressed:
-                    self.width = width
-                    self.height = height
-        return qimg
-
-
 class RosBridge(QObject):
     """Thread-safe ROS 2 interface for Taluy GUI (no subprocess topic echoing)."""
 
@@ -298,7 +149,6 @@ class RosBridge(QObject):
         self.namespace = "taluy"
         self.topics: Dict[str, str] = {}
         self.monitors: Dict[str, TopicMonitor] = {}
-        self.frames: Dict[str, RawFrameBuffer] = {}
         self.mode_label = "AUTO: POOL"
         self._last_clock_check = 0.0
         self.events: deque = deque(maxlen=60)
@@ -319,31 +169,16 @@ class RosBridge(QObject):
             "dvl_validity": normalize_topic(f"{ns}/sensors/dvl/is_valid"),
             "power": normalize_topic(f"{ns}/mainboard/power_sensor/power"),
             "propulsion": normalize_topic(f"{ns}/propulsion_board/status"),
-            "cam_front": normalize_topic(f"{ns}/cameras/cam_front/image_raw"),
-            "cam_bottom": normalize_topic(f"{ns}/cameras/cam_bottom/image_raw"),
-            "cam_torpedo": normalize_topic(f"{ns}/cameras/cam_torpedo/image_raw"),
-            "cam_realsense": normalize_topic(f"{ns}/camera/depth/image_rect_raw"),
-            "det_front": "/yolo_image_front/compressed",
-            "det_bottom": "/yolo_image_bottom/compressed",
-            "det_mask": "/yolo_image_seg/compressed",
-            "det_torpedo": "/yolo_image_torpedo/compressed",
+            "cam_front": normalize_topic(f"{ns}/cameras/cam_front/camera_info"),
+            "cam_bottom": normalize_topic(f"{ns}/cameras/cam_bottom/camera_info"),
+            "cam_torpedo": normalize_topic(f"{ns}/cameras/cam_torpedo/camera_info"),
+            "cam_realsense": normalize_topic(f"{ns}/camera/depth/camera_info"),
         }
 
     def _init_monitors(self):
         for key, topic in self.topics.items():
             window = 4.0 if key == "dvl_connection" else 3.0
             self.monitors[key] = TopicMonitor(topic=topic, window_sec=window)
-        for cam_key in (
-            "cam_front",
-            "cam_bottom",
-            "cam_torpedo",
-            "cam_realsense",
-            "det_front",
-            "det_bottom",
-            "det_mask",
-            "det_torpedo",
-        ):
-            self.frames[cam_key] = RawFrameBuffer()
 
     def _init_ros(self):
         auv_ros.init()
@@ -355,11 +190,6 @@ class RosBridge(QObject):
         use_sim = bool(self.node.get_parameter("use_sim_time").value)
         self.mode_label = "AUTO: SIM" if use_sim else "AUTO: POOL"
 
-        realsense_default = (
-            f"{self.namespace}/camera/depth/image_raw"
-            if use_sim
-            else f"{self.namespace}/camera/depth/image_rect_raw"
-        )
         self.topics = {
             "imu": normalize_topic(get_param(self.node, "~topic_imu", f"{self.namespace}/sensors/imu/data")),
             "depth": normalize_topic(
@@ -376,30 +206,20 @@ class RosBridge(QObject):
             "power": normalize_topic(f"{self.namespace}/mainboard/power_sensor/power"),
             "propulsion": normalize_topic(f"{self.namespace}/propulsion_board/status"),
             "cam_front": normalize_topic(
-                get_param(self.node, "~topic_camera_front", f"{self.namespace}/cameras/cam_front/image_raw")
+                get_param(self.node, "~topic_camera_front", f"{self.namespace}/cameras/cam_front/camera_info")
             ),
             "cam_bottom": normalize_topic(
-                get_param(self.node, "~topic_camera_bottom", f"{self.namespace}/cameras/cam_bottom/image_raw")
+                get_param(self.node, "~topic_camera_bottom", f"{self.namespace}/cameras/cam_bottom/camera_info")
             ),
             "cam_torpedo": normalize_topic(
                 get_param(
-                    self.node, "~topic_camera_torpedo", f"{self.namespace}/cameras/cam_torpedo/image_raw"
+                    self.node, "~topic_camera_torpedo", f"{self.namespace}/cameras/cam_torpedo/camera_info"
                 )
             ),
             "cam_realsense": normalize_topic(
-                get_param(self.node, "~topic_camera_realsense", realsense_default)
-            ),
-            "det_front": normalize_topic(
-                get_param(self.node, "~topic_detection_front", "/yolo_image_front/compressed")
-            ),
-            "det_bottom": normalize_topic(
-                get_param(self.node, "~topic_detection_bottom", "/yolo_image_bottom/compressed")
-            ),
-            "det_mask": normalize_topic(
-                get_param(self.node, "~topic_detection_mask", "/yolo_image_seg/compressed")
-            ),
-            "det_torpedo": normalize_topic(
-                get_param(self.node, "~topic_detection_torpedo", "/yolo_image_torpedo/compressed")
+                get_param(
+                    self.node, "~topic_camera_realsense", f"{self.namespace}/camera/depth/camera_info"
+                )
             ),
         }
         self._init_monitors()
@@ -407,11 +227,6 @@ class RosBridge(QObject):
         # BEST_EFFORT receives from both RELIABLE and BEST_EFFORT publishers in DDS.
         sensor_qos = QoSProfile(
             depth=5,
-            reliability=ReliabilityPolicy.BEST_EFFORT,
-            durability=DurabilityPolicy.VOLATILE,
-        )
-        cam_qos = QoSProfile(
-            depth=2,
             reliability=ReliabilityPolicy.BEST_EFFORT,
             durability=DurabilityPolicy.VOLATILE,
         )
@@ -429,23 +244,17 @@ class RosBridge(QObject):
         self.node.create_subscription(BatteryState, "power", self._on_power, sensor_qos)
         self.node.create_subscription(Bool, "propulsion_board/status", self._on_propulsion, sensor_qos)
 
+        # The GUI shows camera rate and size, never the picture, so it listens to camera_info:
+        # one small message per frame. Subscribing to image_raw here fills the tether, and the
+        # camera nodes then wait on it and drop frames for the whole vehicle.
         for key in ("cam_front", "cam_bottom", "cam_torpedo", "cam_realsense"):
-            if key == "cam_torpedo" or key == "cam_realsense":
-                if self.namespace == "taluy_mini":
-                    continue
+            if key in ("cam_torpedo", "cam_realsense") and self.namespace == "taluy_mini":
+                continue
             self.node.create_subscription(
-                Image,
+                CameraInfo,
                 self.topics[key],
-                lambda msg, k=key: self._on_image(k, msg),
-                cam_qos,
-            )
-
-        for key in ("det_front", "det_bottom", "det_mask", "det_torpedo"):
-            self.node.create_subscription(
-                CompressedImage,
-                self.topics[key],
-                lambda msg, k=key: self._on_compressed_image(k, msg),
-                cam_qos,
+                lambda msg, k=key: self._on_camera_info(k, msg),
+                sensor_qos,
             )
 
         self.executor = MultiThreadedExecutor(num_threads=4)
@@ -563,67 +372,13 @@ class RosBridge(QObject):
     def _on_propulsion(self, msg):
         self.monitors["propulsion"].record({"online": bool(msg.data)})
 
-    def _compute_latency_ms(self, header) -> Optional[float]:
-        if self.node is None or header is None:
-            return None
-        stamp_ns = header.stamp.sec * 1_000_000_000 + header.stamp.nanosec
-        if stamp_ns <= 0:
-            return None
-        try:
-            now_ns = self.node.get_clock().now().nanoseconds
-            diff_ms = (now_ns - stamp_ns) / 1e6
-            if 0.0 <= diff_ms <= 5000.0:
-                return diff_ms
-        except Exception:
-            pass
-        return None
-
-    def _on_image(self, key: str, msg):
-        latency_ms = self._compute_latency_ms(msg.header)
-        self.frames[key].update_raw(msg, latency_ms)
-        self.monitors[key].record(
-            {
-                "width": int(msg.width),
-                "height": int(msg.height),
-                "encoding": str(msg.encoding),
-                "latency_ms": latency_ms,
-            }
-        )
-
-    def _on_compressed_image(self, key: str, msg):
-        latency_ms = self._compute_latency_ms(msg.header)
-        self.frames[key].update_compressed(msg, latency_ms)
-        info = self.frames[key].get_info()
-        self.monitors[key].record(
-            {
-                "width": info["width"],
-                "height": info["height"],
-                "encoding": str(msg.format),
-                "latency_ms": latency_ms,
-            }
-        )
+    def _on_camera_info(self, key: str, msg):
+        self.monitors[key].record({"width": int(msg.width), "height": int(msg.height)})
 
     # --- Read API for UI ----------------------------------------------------
 
     def get_snapshot(self, key: str) -> Dict[str, Any]:
         return self.monitors[key].snapshot()
-
-    def get_camera_qimage(self, key: str) -> Optional[QImage]:
-        buf = self.frames.get(key)
-        if buf is None:
-            return None
-        return buf.decode_qimage()
-
-    def get_camera_info(self, key: str) -> Dict[str, Any]:
-        buf = self.frames.get(key)
-        if buf is None:
-            return {"has_frame": False, "width": 0, "height": 0, "latency_ms": None}
-        return buf.get_info()
-
-    def get_expected_camera_keys(self) -> List[str]:
-        if self.namespace == "taluy_mini":
-            return ["cam_front", "cam_bottom"]
-        return ["cam_front", "cam_bottom", "cam_torpedo", "cam_realsense"]
 
     # --- Async Service Runner ----------------------------------------------
 

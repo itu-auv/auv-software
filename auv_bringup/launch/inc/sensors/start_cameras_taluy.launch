@@ -18,6 +18,8 @@
     <arg name="compressed" value="$(var compressed)"/>
     <arg name="verbose" value="$(var verbose)"/>
     <arg name="name" value="cam_bottom"/>
+    <!-- 1080p: 218 KB a frame at 80, 134 KB at 70 -->
+    <arg name="jpeg_quality" value="70"/>
     <arg name="pub_camera_info" value="$(var pub_camera_info)"/>
   </include>
   <include file="$(find-pkg-share auv_cam)/launch/extra_cameras.launch">

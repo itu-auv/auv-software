@@ -4,6 +4,7 @@
   <arg name="respawn" default="false"/>
   <arg name="publish_monochrome" default="false"/>
   <arg name="debayer" default="false"/>
+  <arg name="jpeg_quality" default="80"/>
   <group>
     <push_ros_namespace namespace="$(var camera_namespace)"/>
     <let if="$(var debayer)" name="rectify_input" value="image_color"/>
@@ -21,6 +22,10 @@
     <node pkg="image_proc" exec="rectify_node" name="rectify_color" respawn="$(var respawn)">
       <remap from="image" to="$(var rectify_input)"/>
       <remap from="image_rect" to="image_rect_color"/>
+      <!-- a remap covers one exact name, so the jpeg topic needs its own -->
+      <remap from="image_rect/compressed" to="image_rect_color/compressed"/>
+      <param name="image_rect.enable_pub_plugins" value="[image_transport/raw, image_transport/compressed]"/>
+      <param name=".image_rect.compressed.jpeg_quality" value="$(var jpeg_quality)"/>
     </node>
   </group>
 </launch>

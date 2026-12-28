@@ -399,38 +399,35 @@ Visualization Manager:
       Value: true
     - Class: rviz_default_plugins/Image
       Enabled: true
-      Topic: /taluy/cameras/cam_torpedo/image_rect_color
+      Topic: /taluy/cameras/cam_torpedo/image_rect_color/compressed
       Max Value: 1
       Median window: 5
       Min Value: 0
       Name: Image
       Normalize Range: true
       Queue Size: 2
-      Transport Hint: compressed
       Unreliable: false
       Value: true
     - Class: rviz_default_plugins/Image
       Enabled: true
-      Topic: /taluy/cameras/cam_bottom/image_rect_color
+      Topic: /taluy/cameras/cam_bottom/image_rect_color/compressed
       Max Value: 1
       Median window: 5
       Min Value: 0
       Name: Image
       Normalize Range: true
       Queue Size: 2
-      Transport Hint: compressed
       Unreliable: false
       Value: true
     - Class: rviz_default_plugins/Image
       Enabled: true
-      Topic: /taluy/cameras/cam_front/image_rect_color
+      Topic: /taluy/cameras/cam_front/image_rect_color/compressed
       Max Value: 1
       Median window: 5
       Min Value: 0
       Name: Image
       Normalize Range: true
       Queue Size: 2
-      Transport Hint: compressed
       Unreliable: false
       Value: true
   Enabled: true
