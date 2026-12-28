@@ -17,6 +17,7 @@ from auv_common_lib.ros import get_node, Rate, sim_time_arg
 from geometry_msgs.msg import Twist
 from std_msgs.msg import Bool
 import threading
+from xbox_layout import xbox_layout
 
 
 class VehicleControlTab(QWidget):
@@ -152,7 +153,7 @@ class VehicleControlTab(QWidget):
             sim_time_arg(get_node()),
         ]
         if self.xbox_check.isChecked():
-            cmd.append("controller:=xbox")
+            cmd.append(f"controller:={xbox_layout()}")
         print(f"Executing: {' '.join(cmd)}")
         self.launch_process = subprocess.Popen(cmd)
 

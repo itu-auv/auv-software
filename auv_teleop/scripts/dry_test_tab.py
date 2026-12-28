@@ -19,6 +19,7 @@ from auv_common_lib.ros import get_param, get_node, Rate, sim_time_arg
 from std_msgs.msg import Bool, UInt16MultiArray
 import threading
 from sensor_msgs.msg import BatteryState
+from xbox_layout import xbox_layout
 
 
 class CommandThread(QThread):
@@ -335,7 +336,7 @@ class DryTestTab(QWidget):
             sim_time_arg(get_node()),
         ]
         if self.xbox_check.isChecked():
-            cmd.append("controller:=xbox")
+            cmd.append(f"controller:={xbox_layout()}")
         print(f"Executing: {' '.join(cmd)}")
         self.launch_process = subprocess.Popen(cmd)
 

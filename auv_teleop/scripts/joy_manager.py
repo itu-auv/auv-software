@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 
+import time
+
 import rclpy
 from auv_common_lib.ros import (
     get_param,
@@ -31,6 +33,8 @@ class JoystickEvent:
 
 
 class JoystickNode(Node):
+    JOY_TIMEOUT = 0.5  # s, joy_node repeats messages at 20 Hz while connected
+
     def __init__(self):
         super().__init__("joystick_node")
 
@@ -38,6 +42,8 @@ class JoystickNode(Node):
         self.enable_pub = self.create_publisher(Bool, "enable", 10)
 
         self.joy_data = None
+        self.last_joy_time = 0.0
+        self.button_count = None
         self.lock = threading.Lock()
 
         self.publish_rate = 50  # 50 Hz
@@ -199,6 +205,16 @@ class JoystickNode(Node):
 
     def joy_callback(self, msg):
         with self.lock:
+            # Xbox controllers have a different number of buttons over USB and Bluetooth
+            if self.button_count is None:
+                self.button_count = len(msg.buttons)
+            elif len(msg.buttons) != self.button_count:
+                self.get_logger().error(
+                    "Controller or its connection type changed, restart teleop",
+                    throttle_duration_sec=5.0,
+                )
+                return
+
             self.joy_data = msg
 
             if self.rov_mode == 1:
@@ -216,6 +232,18 @@ class JoystickNode(Node):
                 self.dropper_button_event.update(
                     self.joy_data.buttons[self.buttons["drop_ball"]]
                 )
+
+            # Taken last: the button services above can block for longer than JOY_TIMEOUT
+            self.last_joy_time = time.monotonic()
+
+    def drop_stale_joy_data(self):
+        """Stop moving when joystick messages stop, e.g. on a Bluetooth disconnect."""
+        if (
+            self.joy_data is not None
+            and time.monotonic() - self.last_joy_time > self.JOY_TIMEOUT
+        ):
+            self.get_logger().warning("Joystick data lost, sending zero velocity")
+            self.joy_data = None
 
     def get_axis_value(self, indices):
         if isinstance(indices, list):
@@ -250,6 +278,7 @@ class JoystickNode(Node):
             twist = Twist()
 
             with self.lock:
+                self.drop_stale_joy_data()
                 if self.joy_data:
                     if self.rov_mode == 1:
                         # ROV mode: use buttons for pitch and roll control

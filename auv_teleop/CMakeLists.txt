@@ -10,6 +10,7 @@ install(PROGRAMS
   scripts/dry_test_tab.py
   scripts/vehicle_control_tab.py
   scripts/simulation_tab.py
+  scripts/xbox_layout.py
   DESTINATION lib/${PROJECT_NAME}
 )
 install(DIRECTORY launch config images DESTINATION share/${PROJECT_NAME})
