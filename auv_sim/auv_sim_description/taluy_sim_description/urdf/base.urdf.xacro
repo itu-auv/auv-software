@@ -1,14 +1,36 @@
 <?xml version="1.0"?>
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <!-- Foam put on top of the vehicle before a dive. The places follow the team's description,
+       the size is a guess: measure both, then set buoyancy_volume again. The name has to
+       contain buoyancy_volume, start_harmonic.launch.py keeps those from touching things. -->
+  <xacro:macro name="foam_block" params="name xyz">
+    <visual>
+      <origin xyz="${xyz}" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.10 0.15 0.05"/>
+      </geometry>
+      <material name="foam">
+        <color rgba="0.95 0.75 0.2 1"/>
+      </material>
+    </visual>
+    <collision name="buoyancy_volume_foam_${name}">
+      <origin xyz="${xyz}" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.10 0.15 0.05"/>
+      </geometry>
+    </collision>
+  </xacro:macro>
   <xacro:macro name="auv_sim_base" params="namespace *gazebo inertial_reference_frame use_models">
     <xacro:insert_block name="gazebo"/>
     <xacro:include filename="$(find taluy_description)/urdf/auv_base.urdf.xacro"/>
     <xacro:taluy_base use_models="$(arg use_models)">
       <base_link_extra>
         <collision name="buoyancy_volume">
-          <origin xyz="0 0 0.2" rpy="0 0 0"/>
+          <!-- with the foam blocks and the gripper's box this lifts exactly the vehicle's weight,
+               and x, y put that lift above the centre of mass, so the vehicle floats level -->
+          <origin xyz="0.01346 0.00035 0.2" rpy="0 0 0"/>
           <geometry>
-            <sphere radius="0.19268541"/>
+            <sphere radius="0.18773689"/>
           </geometry>
           <surface>
             <contact>
@@ -16,6 +38,9 @@
             </contact>
           </surface>
         </collision>
+        <xacro:foam_block name="rear_left" xyz="-0.22 0.12 0.15"/>
+        <xacro:foam_block name="rear_right" xyz="-0.22 -0.12 0.15"/>
+        <xacro:foam_block name="front" xyz="0.36 0 0.15"/>
       </base_link_extra>
     </xacro:taluy_base>
     <xacro:include filename="$(find taluy_sim_description)/urdf/actuators.urdf.xacro"/>

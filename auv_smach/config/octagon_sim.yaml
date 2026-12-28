@@ -3,10 +3,9 @@
   ros__parameters:
     octagon:
       gripper_frame: taluy/gripper_link # the middle of the fingers; they miss a pill 2 cm off along x
-      # the vehicle floats 3 degrees nose down, which adds about 1.6 cm to the distance measured above the table
       pick_distance_threshold_round: 0.03 # the fingers hold these within 1 cm along x
-      pick_distance_threshold_flat: 0.05 # and these within 5 cm
+      pick_distance_threshold_flat: 0.05 # wider than the grip: in tests these held up to 3.1 cm and mostly slipped from 3.4 cm
       pick_abort_if_misaligned: true
-      pick_depth: -0.935 # the fingers touch the table at -0.945 and miss the flat objects at -0.91
+      pick_depth: -0.929 # the fingers touch the table at about -0.939 and miss the flat objects at about -0.904
       pick_depth_threshold: 0.015
       drop_distance_threshold: 0.05 # the basket leaves about 7 cm on its narrow side
