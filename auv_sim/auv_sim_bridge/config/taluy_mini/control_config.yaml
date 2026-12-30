@@ -34,7 +34,7 @@
     # Per-thruster direction: 1 = normal (CW), -1 = reversed (CCW)
     directions: [1, 1, 1, 1, 1, 1, 1, 1]
 
-/**/dvl_to_odom_node:
+/**/model_to_odom_node:
   ros__parameters:
     model:
       mass_inertia_matrix: [15.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 15.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 15.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.75, 0.0, 0.0,

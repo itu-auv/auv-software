@@ -34,7 +34,7 @@
     mapping: [4, 7, 0, 2, 6, 5, 1, 3]
     directions: [1, 1, 1, 1, 1, 1, 1, 1]
 
-/**/dvl_to_odom_node:
+/**/model_to_odom_node:
   ros__parameters:
     model:
       mass_inertia_matrix: [20.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 20.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 20.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.75, 0.0, 0.0,
