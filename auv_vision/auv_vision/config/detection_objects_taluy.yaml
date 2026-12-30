@@ -88,6 +88,19 @@ cameras:
       4: torpedo_map_link
       6: bin_basket_front_link
       7: octagon_link
+  # DINOv3 reference segmentation on the front camera (dino_segmentation.launch).
+  # Missions turn it on with SetDetectionState(camera_name="front_dino").
+  # Uncomment after making the reference (config/dino_references/README.md).
+  # front_dino:
+  #   ns: "taluy/cameras/cam_front"
+  #   frame: "taluy/base_link/front_camera_optical_link_stabilized"
+  #   yolo_topic: "/yolo_result_dino_front"
+  #   enable_service: "/taluy/dino_segmentation_front/enable"
+  #   handler: "front_camera_handler"
+  #   image_width: 640
+  #   image_height: 480
+  #   id_tf_map:
+  #     4: torpedo_map_link
   bottom_seg:
     ns: "taluy/cameras/cam_bottom"
     frame: "taluy/base_link/bottom_camera_optical_link"

@@ -9,10 +9,12 @@ install(PROGRAMS
   scripts/yolo_result_bridge.py
   scripts/depth_anything_trt_node.py
   scripts/depth_anything_zmq_client.py
+  scripts/dino_segmentation_node.py
+  scripts/dino_reference_gui.py
   DESTINATION lib/${PROJECT_NAME}
 )
 # helper modules imported by camera_detection_node.py from its own directory
-install(DIRECTORY scripts/handlers scripts/utils
+install(DIRECTORY scripts/handlers scripts/utils scripts/dino
   DESTINATION lib/${PROJECT_NAME}
   PATTERN "__pycache__" EXCLUDE
 )
