@@ -1,4 +1,6 @@
 from auv_common_lib.ros import get_param, has_param, get_node
+import time
+from geometry_msgs.msg import TransformStamped
 from rclpy.duration import Duration
 import tf2_ros
 
@@ -80,3 +82,32 @@ def get_base_link():
         )
 
     return _base_link_cache
+
+_fixed_transform_pub = None
+
+
+def publish_fixed_transform(transform: TransformStamped, wait_timeout=2.0) -> bool:
+    """Send a frame to object_map_tf_server on the fixed_object_transforms topic.
+
+    Waits until the server is listening, like wait_for_service did, so the
+    message is not lost. Returns False if nobody listens within wait_timeout.
+    """
+    global _fixed_transform_pub
+    node = get_node()
+    if _fixed_transform_pub is None:
+        _fixed_transform_pub = node.create_publisher(
+            TransformStamped, "fixed_object_transforms", 10
+        )
+
+    deadline = time.monotonic() + wait_timeout
+    while _fixed_transform_pub.get_subscription_count() == 0:
+        if time.monotonic() > deadline:
+            node.get_logger().warning(
+                "Nobody is listening on fixed_object_transforms: "
+                f"{transform.child_frame_id} not sent"
+            )
+            return False
+        time.sleep(0.05)
+
+    _fixed_transform_pub.publish(transform)
+    return True

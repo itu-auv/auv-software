@@ -94,7 +94,7 @@ def nodes(context):
             remappings=[
                 ("align_frame/start", "control/align_frame/start"),
                 ("align_frame/cancel", "control/align_frame/cancel"),
-                ("set_object_transform", "map/set_object_transform"),
+                ("fixed_object_transforms", "map/fixed_object_transforms"),
             ],
         ),
         Node(

@@ -19,7 +19,6 @@ rosidl_generate_interfaces(${PROJECT_NAME}
   "srv/PlanPath.srv"
   "srv/SendAcoustic.srv"
   "srv/SetDepth.srv"
-  "srv/SetObjectTransform.srv"
   "srv/SetPremap.srv"
   "srv/SetDetectionFocus.srv"
   "srv/SetDampingTarget.srv"
