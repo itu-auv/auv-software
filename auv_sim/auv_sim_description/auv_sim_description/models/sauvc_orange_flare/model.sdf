@@ -1,0 +1,21 @@
+<?xml version="1.0"?>
+<sdf version="1.9">
+  <!-- SAUVC 2027 rule 9.1: orange flare, 150 cm tall, 15 cm wide; touching it aborts the attempt -->
+  <model name="sauvc_orange_flare">
+    <static>true</static>
+    <link name="link">
+      <collision name="flare_collision">
+        <pose>0 0 0.75 0 0 0</pose>
+        <geometry><cylinder><radius>0.075</radius><length>1.5</length></cylinder></geometry>
+      </collision>
+      <visual name="flare">
+        <pose>0 0 0.75 0 0 0</pose>
+        <geometry><cylinder><radius>0.075</radius><length>1.5</length></cylinder></geometry>
+        <material>
+          <ambient>1 0.4 0 1</ambient>
+          <diffuse>1 0.4 0 1</diffuse>
+        </material>
+      </visual>
+    </link>
+  </model>
+</sdf>

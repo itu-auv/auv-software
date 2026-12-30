@@ -1,0 +1,105 @@
+<?xml version="1.0"?>
+<sdf version="1.9">
+  <!-- SAUVC 2027 rule 9.5: surfacing square, 200 x 200 cm pipe frame on the surface, blue markers 30 cm down -->
+  <model name="sauvc_surfacing_square">
+    <static>true</static>
+    <link name="link">
+      <collision name="left_collision">
+        <pose>-0.975 0 0.015 0 0 0</pose>
+        <geometry><box><size>0.05 2 0.05</size></box></geometry>
+      </collision>
+      <visual name="left">
+        <pose>-0.975 0 0.015 0 0 0</pose>
+        <geometry><box><size>0.05 2 0.05</size></box></geometry>
+        <material>
+          <ambient>0.75 0.77 0.8 1</ambient>
+          <diffuse>0.75 0.77 0.8 1</diffuse>
+        </material>
+      </visual>
+      <collision name="right_collision">
+        <pose>0.975 0 0.015 0 0 0</pose>
+        <geometry><box><size>0.05 2 0.05</size></box></geometry>
+      </collision>
+      <visual name="right">
+        <pose>0.975 0 0.015 0 0 0</pose>
+        <geometry><box><size>0.05 2 0.05</size></box></geometry>
+        <material>
+          <ambient>0.75 0.77 0.8 1</ambient>
+          <diffuse>0.75 0.77 0.8 1</diffuse>
+        </material>
+      </visual>
+      <collision name="near_collision">
+        <pose>0 -0.975 0.015 0 0 0</pose>
+        <geometry><box><size>2 0.05 0.05</size></box></geometry>
+      </collision>
+      <visual name="near">
+        <pose>0 -0.975 0.015 0 0 0</pose>
+        <geometry><box><size>2 0.05 0.05</size></box></geometry>
+        <material>
+          <ambient>0.75 0.77 0.8 1</ambient>
+          <diffuse>0.75 0.77 0.8 1</diffuse>
+        </material>
+      </visual>
+      <collision name="far_collision">
+        <pose>0 0.975 0.015 0 0 0</pose>
+        <geometry><box><size>2 0.05 0.05</size></box></geometry>
+      </collision>
+      <visual name="far">
+        <pose>0 0.975 0.015 0 0 0</pose>
+        <geometry><box><size>2 0.05 0.05</size></box></geometry>
+        <material>
+          <ambient>0.75 0.77 0.8 1</ambient>
+          <diffuse>0.75 0.77 0.8 1</diffuse>
+        </material>
+      </visual>
+      <collision name="marker_0_collision">
+        <pose>-0.975 -0.975 -0.155 0 0 0</pose>
+        <geometry><box><size>0.05 0.05 0.29</size></box></geometry>
+      </collision>
+      <visual name="marker_0">
+        <pose>-0.975 -0.975 -0.155 0 0 0</pose>
+        <geometry><box><size>0.05 0.05 0.29</size></box></geometry>
+        <material>
+          <ambient>0.03 0.15 0.75 1</ambient>
+          <diffuse>0.03 0.15 0.75 1</diffuse>
+        </material>
+      </visual>
+      <collision name="marker_1_collision">
+        <pose>-0.975 0.975 -0.155 0 0 0</pose>
+        <geometry><box><size>0.05 0.05 0.29</size></box></geometry>
+      </collision>
+      <visual name="marker_1">
+        <pose>-0.975 0.975 -0.155 0 0 0</pose>
+        <geometry><box><size>0.05 0.05 0.29</size></box></geometry>
+        <material>
+          <ambient>0.03 0.15 0.75 1</ambient>
+          <diffuse>0.03 0.15 0.75 1</diffuse>
+        </material>
+      </visual>
+      <collision name="marker_2_collision">
+        <pose>0.975 -0.975 -0.155 0 0 0</pose>
+        <geometry><box><size>0.05 0.05 0.29</size></box></geometry>
+      </collision>
+      <visual name="marker_2">
+        <pose>0.975 -0.975 -0.155 0 0 0</pose>
+        <geometry><box><size>0.05 0.05 0.29</size></box></geometry>
+        <material>
+          <ambient>0.03 0.15 0.75 1</ambient>
+          <diffuse>0.03 0.15 0.75 1</diffuse>
+        </material>
+      </visual>
+      <collision name="marker_3_collision">
+        <pose>0.975 0.975 -0.155 0 0 0</pose>
+        <geometry><box><size>0.05 0.05 0.29</size></box></geometry>
+      </collision>
+      <visual name="marker_3">
+        <pose>0.975 0.975 -0.155 0 0 0</pose>
+        <geometry><box><size>0.05 0.05 0.29</size></box></geometry>
+        <material>
+          <ambient>0.03 0.15 0.75 1</ambient>
+          <diffuse>0.03 0.15 0.75 1</diffuse>
+        </material>
+      </visual>
+    </link>
+  </model>
+</sdf>

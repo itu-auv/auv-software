@@ -2,6 +2,7 @@
 <launch>
   <arg name="namespace" default="taluy" />
   <arg name="use_sim_time" default="false" description="true when running against the simulator" />
+  <arg name="world" default="pool" description="simulated world; sauvc makes Start Detection look for the SAUVC props" />
   <set_parameter name="use_sim_time" value="$(var use_sim_time)" />
   <arg name="imu_topic" default="$(eval &quot;'/vectornav/IMU' if '$(var namespace)' == 'taluy_mini' else 'sensors/imu/data'&quot;)" />
   <arg name="dvl_is_valid_topic" default="$(eval &quot;'dvl/is_valid' if '$(var namespace)' == 'taluy_mini' else 'sensors/dvl/is_valid'&quot;)" />
@@ -25,6 +26,7 @@
         <remap from="calibrate_imu" to="$(var namespace)/calibrate_imu"/>
         <remap from="vision/enable_all_camera_detections" to="$(var namespace)/vision/enable_all_camera_detections"/>
 
+        <param name="world" value="$(var world)" />
         <param name="topic_imu" value="$(var namespace)/$(var imu_topic)" />
         <param name="topic_dvl_validity" value="$(var namespace)/$(var dvl_is_valid_topic)" />
         <param name="topic_pressure" value="$(var namespace)/sensors/external_pressure_sensor/depth" />

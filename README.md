@@ -46,6 +46,17 @@ ros2 launch auv_smach start.launch use_sim_time:=true test_mode:=true "test_stat
 
 Anything else started against the simulator also needs `use_sim_time:=true`.
 
+The Singapore AUV Challenge arena (2027 rulebook) is a second world:
+
+```bash
+ros2 launch auv_sim_bringup start_gazebo.launch.py world:=sauvc     # start:=gate|flares|drums|surfacing|qualification_1..3
+ros2 launch auv_sim_vision tracker_sauvc.launch
+```
+
+`layout_seed:=<number>` moves the gate, flares, drums and pinger to a random layout that the rules allow;
+the same number gives the same layout. `layout_seed:=random` picks a number and prints it. "Start Detection" in
+the Taluy GUI follows the world that is running.
+
 ## Tests
 
 ```bash

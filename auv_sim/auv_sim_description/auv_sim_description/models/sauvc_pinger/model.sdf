@@ -1,0 +1,17 @@
+<?xml version="1.0"?>
+<sdf version="1.9">
+  <!-- SAUVC 2027 rule 9.2: 45 kHz pinger inside one red drum (looks only; sim_hardware_mocks.py makes the bearing) -->
+  <model name="sauvc_pinger">
+    <static>true</static>
+    <link name="link">
+      <visual name="pinger">
+        <pose>0 0 0.06 0 0 0</pose>
+        <geometry><cylinder><radius>0.017</radius><length>0.1</length></cylinder></geometry>
+        <material>
+          <ambient>0.75 0.77 0.8 1</ambient>
+          <diffuse>0.75 0.77 0.8 1</diffuse>
+        </material>
+      </visual>
+    </link>
+  </model>
+</sdf>

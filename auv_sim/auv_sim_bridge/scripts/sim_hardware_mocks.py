@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Ideal simulation board/task mocks. No battery, actuator or acoustic dynamics."""
+
 import math
 import random
 import json
@@ -26,7 +27,6 @@ from ros_gz_interfaces.srv import SpawnEntity, SetEntityPose
 from rclpy.clock import Clock, ClockType
 from tf2_ros import Buffer, TransformListener, TransformException
 
-
 TABLE_OBJECTS = ("pill", "nutbolt", "electric", "bandaid")
 
 
@@ -39,7 +39,11 @@ class SimulationMocks(Node):
         mode = self.get_parameter("pinger_mode").value
         if mode not in ("torpedo", "octagon"):
             raise ValueError("pinger_mode must be torpedo or octagon")
-        self.target = (5.25, -1.0) if mode == "torpedo" else (13.0, -4.25)
+        target = [5.25, -1.0] if mode == "torpedo" else [13.0, -4.25]
+        self.target = self.declare_parameter("pinger_position", target).value
+        self.ball_model = self.declare_parameter(
+            "ball_model", "robosub_bin/ball.sdf"
+        ).value
         self.enabled = False
         self.truth = None
         self.serial = 0
@@ -307,7 +311,7 @@ class SimulationMocks(Node):
         async def perform():
             try:
                 ok, detail = await self.spawn_model(
-                    "robosub_bin/ball.sdf", pose, f"ball{index}"
+                    self.ball_model, pose, f"ball{index}"
                 )
                 if ok:
                     self.dropped.add(index)

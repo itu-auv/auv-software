@@ -1,0 +1,45 @@
+<?xml version="1.0"?>
+<sdf version="1.9">
+  <!-- SAUVC 2027 rule 8.1: qualification gate, 150 cm wide, hangs 100 cm down from the surface -->
+  <model name="sauvc_qualification_gate">
+    <static>true</static>
+    <link name="link">
+      <collision name="top_collision">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry><box><size>0.04 1.5 0.04</size></box></geometry>
+      </collision>
+      <visual name="top">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry><box><size>0.04 1.5 0.04</size></box></geometry>
+        <material>
+          <ambient>0.95 0.95 0.95 1</ambient>
+          <diffuse>0.95 0.95 0.95 1</diffuse>
+        </material>
+      </visual>
+      <collision name="port_collision">
+        <pose>0 0.73 -0.51 0 0 0</pose>
+        <geometry><box><size>0.04 0.04 0.98</size></box></geometry>
+      </collision>
+      <visual name="port">
+        <pose>0 0.73 -0.51 0 0 0</pose>
+        <geometry><box><size>0.04 0.04 0.98</size></box></geometry>
+        <material>
+          <ambient>1 0.4 0 1</ambient>
+          <diffuse>1 0.4 0 1</diffuse>
+        </material>
+      </visual>
+      <collision name="starboard_collision">
+        <pose>0 -0.73 -0.51 0 0 0</pose>
+        <geometry><box><size>0.04 0.04 0.98</size></box></geometry>
+      </collision>
+      <visual name="starboard">
+        <pose>0 -0.73 -0.51 0 0 0</pose>
+        <geometry><box><size>0.04 0.04 0.98</size></box></geometry>
+        <material>
+          <ambient>1 0.4 0 1</ambient>
+          <diffuse>1 0.4 0 1</diffuse>
+        </material>
+      </visual>
+    </link>
+  </model>
+</sdf>

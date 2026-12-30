@@ -75,6 +75,7 @@ class SimObject:
     render_mask: bool = False
     match_prefix: bool = False
     occlusion_mesh: Optional[MeshGeometry] = None
+    occludes: bool = True
     boundary_h: Optional[np.ndarray] = field(init=False, default=None, repr=False)
 
     def __post_init__(self):
@@ -290,7 +291,7 @@ def project_object(
 
 
 def apply_bbox_occlusion(
-    candidates: List[Tuple[float, int, float, float, float, float, str]],
+    candidates: List[Tuple[float, int, float, float, float, float, str, bool]],
     occlusion_masks: List[Tuple[str, np.ndarray]],
     image_w: int,
     image_h: int,
@@ -303,7 +304,8 @@ def apply_bbox_occlusion(
     from *different* gazebo models (to avoid self-occlusion of coplanar parts).
 
     Args:
-        candidates: list of (depth, class_id, cx, cy, sx, sy, model_name).
+        candidates: list of (depth, class_id, cx, cy, sx, sy, model_name, occludes).
+            occludes is False for things to see through or over, such as a gate.
         occlusion_masks: list of (model_name, mask) where mask is a uint8 image
             with nonzero pixels for occluding regions.
         image_w: image width in pixels.
@@ -331,7 +333,7 @@ def apply_bbox_occlusion(
     bbox_coverage = np.zeros((image_h, image_w), dtype=np.uint8)
     results = []
 
-    for _depth, class_id, cx, cy, sx, sy, model_name in candidates:
+    for _depth, class_id, cx, cy, sx, sy, model_name, occludes in candidates:
         x1 = max(int(cx - sx / 2), 0)
         y1 = max(int(cy - sy / 2), 0)
         x2 = min(int(cx + sx / 2), image_w)
@@ -383,7 +385,8 @@ def apply_bbox_occlusion(
         )
 
         # Fill accepted (shrunk) bbox into bbox coverage
-        cv2.rectangle(bbox_coverage, (new_x1, new_y1), (new_x2, new_y2), 255, -1)
+        if occludes:
+            cv2.rectangle(bbox_coverage, (new_x1, new_y1), (new_x2, new_y2), 255, -1)
 
     return results
 
@@ -650,8 +653,10 @@ class SimCamera:
         detections: List[Detection2D] = []
         masks: List[Image] = []
 
-        # Bbox candidates: (depth, class_id, cx, cy, sx, sy, model_name)
-        bbox_candidates: List[Tuple[float, int, float, float, float, float, str]] = []
+        # Bbox candidates: (depth, class_id, cx, cy, sx, sy, model_name, occludes)
+        bbox_candidates: List[
+            Tuple[float, int, float, float, float, float, str, bool]
+        ] = []
         # Occlusion masks: (model_name, rasterized_mask)
         occ_masks: List[Tuple[str, np.ndarray]] = []
         queued_occ_models: set = set()
@@ -717,7 +722,16 @@ class SimCamera:
                     if result is not None:
                         cx, cy, sx, sy, depth = result
                         bbox_candidates.append(
-                            (depth, obj.class_id, cx, cy, sx, sy, model_name)
+                            (
+                                depth,
+                                obj.class_id,
+                                cx,
+                                cy,
+                                sx,
+                                sy,
+                                model_name,
+                                obj.occludes,
+                            )
                         )
 
                 # Queue occlusion mesh once per model instance
@@ -942,6 +956,7 @@ def load_config(config_path: str, ns: str) -> Tuple[List[SimObject], Dict]:
                     render_mask=obj_cfg.get("render_mask", False),
                     match_prefix=obj_cfg.get("match_prefix", False),
                     occlusion_mesh=occ_mesh,
+                    occludes=obj_cfg.get("occludes", True),
                 )
             )
 

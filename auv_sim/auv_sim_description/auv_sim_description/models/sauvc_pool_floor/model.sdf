@@ -1,0 +1,21 @@
+<?xml version="1.0"?>
+<sdf version="1.9">
+  <!-- Invisible solid floor along the pool mesh (1.28 m deep, sloping down to 2 m, as in SAUVC 2027 figure 5): small balls fall through the mesh alone -->
+  <model name="sauvc_pool_floor">
+    <static>true</static>
+    <link name="link">
+      <collision name="shallow_collision">
+        <pose>0.9 0 -1.38 0 0 0</pose>
+        <geometry><box><size>1.8 25 0.2</size></box></geometry>
+      </collision>
+      <collision name="slope_collision">
+        <pose>10.546 0 -1.7399 0 0.04112 0</pose>
+        <geometry><box><size>17.515 25 0.2</size></box></geometry>
+      </collision>
+      <collision name="deep_collision">
+        <pose>25 0 -2.25 0 0 0</pose>
+        <geometry><box><size>50 25 0.5</size></box></geometry>
+      </collision>
+    </link>
+  </model>
+</sdf>
