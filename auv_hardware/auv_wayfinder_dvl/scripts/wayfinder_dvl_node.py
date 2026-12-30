@@ -57,7 +57,21 @@ class WayfinderNode(Node):
         timeout = get_param(self, "~timeout")
         if timeout <= 0.0:
             timeout = np.inf
+
+        self.wayfinder = None
+        self.dvl_enabled = False
+        self.dvl_connected = False
+
         self._initialize_dvl(port, baudrate, timeout)
+
+        self.pub_connection_status = self.create_publisher(
+            std_msgs.msg.Bool, "connection_status", 10
+        )
+        self.connection_status_timer = self.create_timer(
+            1.0, self._publish_connection_status
+        )
+        self.dvl_connected = True
+        self._publish_connection_status()
 
         self.rate = Rate(self, rate)
 
@@ -192,8 +206,18 @@ class WayfinderNode(Node):
 
         if htime is None:
             self.get_logger().error("Failed to obtain time information.")
+        else:
+            self.get_logger().info("Device Time: {}".format(htime.ctime()))
 
-        self.get_logger().info("Device Time: {}".format(htime.ctime()))
+    def _publish_connection_status(self):
+        try:
+            connected = bool(
+                self.wayfinder is not None and self.wayfinder.is_connected()
+            )
+        except Exception:
+            connected = False
+        self.dvl_connected = connected
+        self.pub_connection_status.publish(std_msgs.msg.Bool(data=connected))
 
     def dvl_data_callback(self, data: dvl.system.OutputData, obj):
         del obj
@@ -206,7 +230,7 @@ class WayfinderNode(Node):
 
         bad_beam = np.isnan(velocity_vector).any() or np.isnan(data.mean_range)
 
-        self.pub_is_valid.publish(not bad_beam)
+        self.pub_is_valid.publish(std_msgs.msg.Bool(data=not bad_beam))
 
         if bad_beam:
             velocity_vector = np.array([0.0, 0.0, 0.0])

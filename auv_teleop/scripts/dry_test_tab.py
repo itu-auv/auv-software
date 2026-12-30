@@ -1,399 +1,390 @@
 #!/usr/bin/env python3
+"""Page 3: Kuru Test (Dry Test) Raporu — real 3 s active sampling across all cameras & sensors."""
 
+from datetime import datetime
+from PyQt5.QtCore import Qt, QTimer, pyqtSignal
+from PyQt5.QtGui import QColor
 from PyQt5.QtWidgets import (
-    QWidget,
-    QVBoxLayout,
-    QGroupBox,
-    QPushButton,
-    QTextEdit,
-    QGridLayout,
+    QApplication,
     QCheckBox,
-    QLabel,
     QHBoxLayout,
+    QHeaderView,
+    QLabel,
+    QProgressBar,
+    QPushButton,
+    QScrollArea,
+    QTableWidget,
+    QTableWidgetItem,
+    QVBoxLayout,
+    QWidget,
 )
-from PyQt5.QtCore import QThread, pyqtSignal, QTimer
-from PyQt5.QtGui import QFont
-import subprocess
-import rclpy
-from auv_common_lib.ros import get_param, get_node, Rate, sim_time_arg
-from std_msgs.msg import Bool, UInt16MultiArray
-import threading
-from sensor_msgs.msg import BatteryState
 
-
-class CommandThread(QThread):
-    output_signal = pyqtSignal(str)
-
-    def __init__(self, command):
-        super().__init__()
-        self.command = command
-        self._is_running = True
-        self.process = None
-
-    def run(self):
-        try:
-            self.process = subprocess.Popen(
-                self.command,
-                shell=True,
-                stdout=subprocess.PIPE,
-                stderr=subprocess.PIPE,
-                text=True,
-            )
-            while self._is_running:
-                output = self.process.stdout.readline()
-                if output == "" and self.process.poll() is not None:
-                    break
-                if output:
-                    self.output_signal.emit(output.strip())
-        finally:
-            self.cleanup()
-
-    def cleanup(self):
-        if self.process:
-            try:
-                self.process.terminate()
-                self.process.wait(timeout=2)
-            except subprocess.TimeoutExpired:
-                self.process.kill()
-            finally:
-                if self.process.stdout:
-                    self.process.stdout.close()
-                if self.process.stderr:
-                    self.process.stderr.close()
-                self.process = None
-
-    def stop(self):
-        self._is_running = False
-        self.cleanup()
+from gui_theme import (
+    BG_APP,
+    CardFrame,
+    GREEN,
+    PINK,
+    RED,
+    StatusPill,
+    TEXT_MUTED,
+    TEXT_PRIMARY,
+    TEXT_SECONDARY,
+    make_font,
+)
 
 
 class DryTestTab(QWidget):
-    def __init__(self):
-        super().__init__()
+    """Page 3 matching Canva 'Kuru Test (Dry Test) Raporu' design."""
 
-        self.topic_imu = get_param(get_node(), "~topic_imu", "imu/data")
-        self.topic_dvl_validity = get_param(
-            get_node(), "~topic_dvl_validity", "sensors/dvl/is_valid"
+    # total, passed, warned, failed, first_fail_label
+    summary_updated = pyqtSignal(int, int, int, int, str)
+
+    SAMPLE_DURATION_MS = 3000
+    TICK_MS = 100
+
+    def __init__(self, bridge, parent=None):
+        super().__init__(parent)
+        self.bridge = bridge
+        self._running = False
+        self._elapsed_ms = 0
+        self._results = []
+        self._timer = QTimer(self)
+        self._timer.timeout.connect(self._on_tick)
+        self._init_ui()
+        # Run a passive initial snapshot so table is cleanly populated
+        self._evaluate_checks(passive=True)
+
+    def _init_ui(self):
+        root = QVBoxLayout(self)
+        root.setContentsMargins(0, 0, 0, 0)
+
+        scroll = QScrollArea()
+        scroll.setWidgetResizable(True)
+        content = QWidget()
+        content.setObjectName("PageContent")
+        layout = QVBoxLayout(content)
+        layout.setContentsMargins(20, 16, 20, 16)
+        layout.setSpacing(14)
+
+        # Header
+        title = QLabel("Kuru Test (Dry Test) Raporu")
+        title.setFont(make_font(20, bold=True))
+        sub = QLabel(
+            "Tüm kamera ve sensörleri otomatik kontrol eder; DVL su dışındayken bağlantı topic'ini doğrular."
         )
-        self.topic_pressure = get_param(get_node(), "~topic_pressure", "depth")
-        self.topic_camera_bottom = get_param(
-            get_node(), "~topic_camera_bottom", "cam_bottom/image_raw"
-        )
-        self.topic_camera_front = get_param(
-            get_node(), "~topic_camera_front", "cam_front/image_raw"
-        )
+        sub.setFont(make_font(10))
+        sub.setStyleSheet(f"color: {TEXT_SECONDARY};")
+        layout.addWidget(title)
+        layout.addWidget(sub)
 
-        self.enable_pub = get_node().create_publisher(Bool, "enable", 10)
-        self.thruster_pub = get_node().create_publisher(
-            UInt16MultiArray, "drive_pulse", 10
-        )
+        # Control Bar card
+        ctrl = CardFrame()
+        ctrl_v = QVBoxLayout(ctrl)
+        ctrl_v.setContentsMargins(18, 14, 18, 14)
+        ctrl_v.setSpacing(10)
 
-        self.voltage = None
-        # Voltage display with status label in a horizontal layout
-        self.voltage_label = QLabel("Voltage: 0.0V")
-        self.voltage_label.setFont(QFont("Arial", 12, QFont.Bold))
-        self.voltage_status_label = QLabel("")
-        self.voltage_status_label.setFont(QFont("Arial", 12, QFont.Bold))
-        self.voltage_hbox = QHBoxLayout()
-        self.voltage_hbox.addWidget(self.voltage_label)
-        self.voltage_hbox.addWidget(self.voltage_status_label)
-        self.voltage_hbox.addStretch(1)
-        self.voltage_timer = QTimer()
-        self.voltage_timer.timeout.connect(self.update_voltage_display)
-        self.voltage_timer.start(1000)  # Update every second
-        self.power_sub = get_node().create_subscription(
-            BatteryState, "power", self.power_callback, 10
-        )
+        btn_row = QHBoxLayout()
+        btn_row.setSpacing(10)
+        self.start_btn = QPushButton("▶  Kuru Testi Başlat")
+        self.start_btn.setObjectName("PrimaryBtn")
+        self.start_btn.clicked.connect(self.start_dry_test)
 
-        # Warning thresholds
-        self.warning_threshold = 15.2
-        self.critical_threshold = 14.8
+        self.copy_btn = QPushButton("Raporu Kopyala")
+        self.copy_btn.clicked.connect(self.copy_report)
 
-        self.init_ui()
-        self.imu_thread = None
-        self.bar30_thread = None
-        self.dvl_validity_thread = None
-        self.enable_thread = None
-        self.enable_publishing = False
-        self.launch_process = None
-        self.thruster_test_timer = QTimer()
-        self.thruster_test_timer.timeout.connect(self.stop_thruster_test)
+        self.dry_dvl_check = QCheckBox("DVL Kuru Modu (Akustik veri olmadan bağlantı kontrolü)")
+        self.dry_dvl_check.setChecked(True)
 
-    def init_ui(self):
-        layout = QGridLayout()
+        btn_row.addWidget(self.start_btn)
+        btn_row.addWidget(self.copy_btn)
+        btn_row.addStretch(1)
+        btn_row.addWidget(self.dry_dvl_check)
+        ctrl_v.addLayout(btn_row)
 
-        sensor_group = QGroupBox("Sensor Monitoring")
-        sensor_layout = QGridLayout()
+        status_row = QHBoxLayout()
+        self.status_lbl = QLabel("Hazır. Testi başlatarak tüm kamera ve sensörleri doğrulayabilirsin.")
+        self.status_lbl.setFont(make_font(9, bold=True))
+        self.status_lbl.setStyleSheet(f"color: {TEXT_SECONDARY};")
+        self.pct_lbl = QLabel("%0 · Bekliyor")
+        self.pct_lbl.setFont(make_font(9, bold=True))
+        self.pct_lbl.setStyleSheet(f"color: {TEXT_SECONDARY};")
+        status_row.addWidget(self.status_lbl, 1)
+        status_row.addWidget(self.pct_lbl)
+        ctrl_v.addLayout(status_row)
 
-        self.imu_start_btn = QPushButton("Echo IMU")
-        self.imu_stop_btn = QPushButton("Stop Echo IMU")
-        self.bar30_start_btn = QPushButton("Echo Bar30")
-        self.bar30_stop_btn = QPushButton("Stop Echo Bar30")
-        self.dvl_validity_start_btn = QPushButton("Echo DVL Validity")
-        self.dvl_validity_stop_btn = QPushButton("Stop Echo DVL Validity")
+        self.progress = QProgressBar()
+        self.progress.setRange(0, 100)
+        self.progress.setValue(0)
+        self.progress.setTextVisible(False)
+        self.progress.setFixedHeight(6)
+        ctrl_v.addWidget(self.progress)
+        layout.addWidget(ctrl)
 
-        sensor_layout.addLayout(self.voltage_hbox, 0, 0, 1, 2)
-        sensor_layout.addWidget(self.imu_start_btn, 1, 0)
-        sensor_layout.addWidget(self.imu_stop_btn, 1, 1)
-        sensor_layout.addWidget(self.bar30_start_btn, 2, 0)
-        sensor_layout.addWidget(self.bar30_stop_btn, 2, 1)
-        sensor_layout.addWidget(self.dvl_validity_start_btn, 3, 0)
-        sensor_layout.addWidget(self.dvl_validity_stop_btn, 3, 1)
-        sensor_group.setLayout(sensor_layout)
+        # 4 KPI Cards
+        kpi_row = QHBoxLayout()
+        kpi_row.setSpacing(14)
+        self.kpi_total = self._build_kpi("Toplam Kontrol", "0", TEXT_PRIMARY)
+        self.kpi_pass = self._build_kpi("Başarılı (PASS)", "0", GREEN)
+        self.kpi_warn = self._build_kpi("Uyarı (WARN)", "0", PINK)
+        self.kpi_fail = self._build_kpi("Başarısız (FAIL)", "0", RED)
+        for k in (self.kpi_total, self.kpi_pass, self.kpi_warn, self.kpi_fail):
+            kpi_row.addWidget(k["frame"], 1)
+        layout.addLayout(kpi_row)
 
-        self.output = QTextEdit()
-        self.output.setReadOnly(True)
+        # Results Table
+        self.table = QTableWidget(0, 5)
+        self.table.setHorizontalHeaderLabels(["BİLEŞEN", "TOPIC", "DURUM", "FREKANS", "TEŞHİS / NOT"])
+        self.table.verticalHeader().setVisible(False)
+        self.table.setEditTriggers(QTableWidget.NoEditTriggers)
+        self.table.setSelectionMode(QTableWidget.NoSelection)
+        self.table.setFocusPolicy(Qt.NoFocus)
+        self.table.setShowGrid(False)
+        self.table.setAlternatingRowColors(False)
+        hdr = self.table.horizontalHeader()
+        hdr.setSectionResizeMode(0, QHeaderView.ResizeToContents)
+        hdr.setSectionResizeMode(1, QHeaderView.Stretch)
+        hdr.setSectionResizeMode(2, QHeaderView.Fixed)
+        hdr.setSectionResizeMode(3, QHeaderView.ResizeToContents)
+        hdr.setSectionResizeMode(4, QHeaderView.Stretch)
+        self.table.setColumnWidth(2, 104)
+        self.table.setMinimumHeight(440)
+        layout.addWidget(self.table, 1)
 
-        button_layout = QVBoxLayout()
-        self.dry_test_btn = QPushButton("Run Dry Test")
-        self.dry_test_btn.setStyleSheet("background-color: green; color: white;")
+        scroll.setWidget(content)
+        root.addWidget(scroll)
 
-        self.rqt_btn = QPushButton("Open rqt_image_view")
-        self.rqt_btn.setStyleSheet("background-color: lightblue; color: black;")
+    def _build_kpi(self, label: str, value: str, color: str):
+        frame = CardFrame()
+        vbox = QVBoxLayout(frame)
+        vbox.setContentsMargins(18, 14, 18, 14)
+        vbox.setSpacing(6)
+        lbl = QLabel(label)
+        lbl.setFont(make_font(9))
+        lbl.setStyleSheet(f"color: {TEXT_SECONDARY};")
+        val = QLabel(value)
+        val.setFont(make_font(26, bold=True))
+        val.setStyleSheet(f"color: {color};")
+        vbox.addWidget(lbl)
+        vbox.addWidget(val)
+        return {"frame": frame, "value": val}
 
-        self.thruster_test_btn = QPushButton("Test Thrusters")
-        self.thruster_test_btn.setStyleSheet("background-color: orange; color: black;")
-
-        button_layout.addWidget(self.dry_test_btn)
-        button_layout.addSpacing(10)
-        button_layout.addWidget(self.rqt_btn)
-        button_layout.addWidget(self.thruster_test_btn)
-
-        layout.addWidget(sensor_group, 0, 0)
-        layout.addLayout(button_layout, 1, 0)
-        layout.addWidget(self.output, 2, 0)
-
-        self.clear_btn = QPushButton("Clear")
-        layout.addWidget(self.clear_btn, 3, 0)
-
-        # Teleoperation controls
-        teleop_group = QGroupBox("Teleoperation")
-        teleop_layout = QGridLayout()
-        self.teleop_start = QPushButton("Start Teleop")
-        self.enable_control = QPushButton("Enable Control")
-        self.disable_control = QPushButton("Disable Control")
-        self.xbox_check = QCheckBox("Xbox")
-        self.teleop_stop = QPushButton("Stop Teleop")
-        teleop_layout.addWidget(self.teleop_start, 0, 0)
-        teleop_layout.addWidget(self.enable_control, 1, 0)
-        teleop_layout.addWidget(self.disable_control, 1, 2)
-        teleop_layout.addWidget(self.xbox_check, 0, 1)
-        teleop_layout.addWidget(self.teleop_stop, 0, 2)
-        teleop_group.setLayout(teleop_layout)
-
-        layout.addWidget(teleop_group, 4, 0)
-
-        self.setLayout(layout)
-
-        self.teleop_start.clicked.connect(self.start_teleop)
-        self.teleop_stop.clicked.connect(self.stop_teleop)
-        self.enable_control.clicked.connect(self.start_control_enable_publishing)
-        self.disable_control.clicked.connect(self.stop_control_enable_publishing)
-        self.thruster_test_btn.clicked.connect(self.test_thrusters)
-
-        self.imu_start_btn.clicked.connect(self.start_imu)
-        self.imu_stop_btn.clicked.connect(self.stop_imu)
-        self.bar30_start_btn.clicked.connect(self.start_bar30)
-        self.bar30_stop_btn.clicked.connect(self.stop_bar30)
-        self.dvl_validity_start_btn.clicked.connect(self.start_dvl_validity)
-        self.dvl_validity_stop_btn.clicked.connect(self.stop_dvl_validity)
-        self.rqt_btn.clicked.connect(self.open_rqt)
-        self.dry_test_btn.clicked.connect(self.run_dry_test)
-        self.clear_btn.clicked.connect(self.clear_output)
-
-    def start_imu(self):
-        if self.imu_thread and self.imu_thread.isRunning():
-            self.output.append("IMU echo is already running")
+    def start_dry_test(self):
+        if self._running:
             return
+        self._running = True
+        self._elapsed_ms = 0
+        self.start_btn.setEnabled(False)
+        self.progress.setValue(0)
+        self.status_lbl.setText("Örnekleme devam ediyor... Tüm sensör ve kameralar dinleniyor (3.0 sn).")
+        self.status_lbl.setStyleSheet(f"color: {PINK};")
+        self.pct_lbl.setText("%0 · Çalışıyor")
+        self.bridge.log_event("ok", "Kuru test başlatıldı (3.0 sn örnekleme).")
+        self._timer.start(self.TICK_MS)
 
-        cmd = f"ros2 topic echo {self.topic_imu}"
-        self.output.append(f"Running: {cmd}")
-        self.imu_thread = CommandThread(cmd)
-        self.imu_thread.output_signal.connect(self.output.append)
-        self.imu_thread.start()
+    def _on_tick(self):
+        self._elapsed_ms += self.TICK_MS
+        pct = min(100, int(round(self._elapsed_ms / self.SAMPLE_DURATION_MS * 100)))
+        self.progress.setValue(pct)
+        self.pct_lbl.setText(f"%{pct} · Çalışıyor")
+        if self._elapsed_ms >= self.SAMPLE_DURATION_MS:
+            self._timer.stop()
+            self._running = False
+            self.start_btn.setEnabled(True)
+            self._evaluate_checks(passive=False)
 
-    def stop_imu(self):
-        if self.imu_thread and self.imu_thread.isRunning():
-            self.imu_thread.stop()
-            self.imu_thread.wait()
-            self.imu_thread = None
-            self.output.append("IMU echo stopped")
+    def _evaluate_checks(self, passive: bool = False):
+        dry_dvl = self.dry_dvl_check.isChecked()
+        rows = []
 
-    def start_bar30(self):
-        if self.bar30_thread and self.bar30_thread.isRunning():
-            self.output.append("Bar30 echo is already running")
-            return
+        # 1. Cameras (include torpedo & realsense unless taluy_mini)
+        cam_specs = [("Ön Kamera", "cam_front"), ("Alt Kamera", "cam_bottom")]
+        if self.bridge.namespace != "taluy_mini":
+            cam_specs.extend([
+                ("Torpedo Kamera", "cam_torpedo"),
+                ("RealSense Kamera", "cam_realsense"),
+            ])
 
-        cmd = f"ros2 topic echo {self.topic_pressure}"
-        self.output.append(f"Running: {cmd}")
-        self.bar30_thread = CommandThread(cmd)
-        self.bar30_thread.output_signal.connect(self.output.append)
-        self.bar30_thread.start()
-
-    def stop_bar30(self):
-        if self.bar30_thread and self.bar30_thread.isRunning():
-            self.bar30_thread.stop()
-            self.bar30_thread.wait()
-            self.bar30_thread = None
-            self.output.append("Bar30 echo stopped")
-
-    def start_dvl_validity(self):
-        if self.dvl_validity_thread and self.dvl_validity_thread.isRunning():
-            self.output.append("DVL validity echo is already running")
-            return
-
-        cmd = f"ros2 topic echo {self.topic_dvl_validity}"
-        self.output.append(f"Running: {cmd}")
-        self.dvl_validity_thread = CommandThread(cmd)
-        self.dvl_validity_thread.output_signal.connect(self.output.append)
-        self.dvl_validity_thread.start()
-
-    def stop_dvl_validity(self):
-        if self.dvl_validity_thread and self.dvl_validity_thread.isRunning():
-            self.dvl_validity_thread.stop()
-            self.dvl_validity_thread.wait()
-            self.dvl_validity_thread = None
-            self.output.append("DVL validity echo stopped")
-
-    def open_rqt(self):
-        subprocess.Popen("rqt -s rqt_image_view", shell=True)
-
-    def run_dry_test(self):
-        topics = {
-            self.topic_camera_bottom: "Bottom Camera",
-            self.topic_camera_front: "Front Camera",
-            self.topic_imu: "IMU",
-            self.topic_pressure: "Bar30",
-        }
-
-        active_topics = get_node().get_topic_names_and_types()
-        active_topics = [t[0] for t in active_topics]
-
-        failed_topics = []
-        for topic, name in topics.items():
-            if not topic.startswith("/"):
-                full_topic = "/" + topic
+        for label, key in cam_specs:
+            snap = self.bridge.get_snapshot(key)
+            info = self.bridge.get_camera_info(key)
+            if snap["alive"] and snap["hz"] > 0.0:
+                res = f"{info['width']}×{info['height']}" if info["width"] > 0 else "aktif"
+                rows.append((label, snap["topic"], "PASS", f"{snap['hz']:.1f} Hz", f"{res} görüntü akışı stabil."))
             else:
-                full_topic = topic
+                rows.append((label, snap["topic"], "FAIL", "0.0 Hz", "3.0 saniyedir frame alınamadı (timeout)."))
 
-            if full_topic not in active_topics:
-                failed_topics.append(f"{name}")
-
-        if not failed_topics:
-            self.output.append("Dry test is successful!")
+        # 2. IMU
+        imu = self.bridge.get_snapshot("imu")
+        if imu["alive"]:
+            pl = imu["payload"]
+            if pl.get("has_nan", False):
+                rows.append(("IMU", imu["topic"], "FAIL", f"{imu['hz']:.1f} Hz", "NaN veya Inf değeri tespit edildi."))
+            else:
+                qn = pl.get("q_norm", 1.0)
+                if abs(qn - 1.0) > 0.05:
+                    rows.append(("IMU", imu["topic"], "WARN", f"{imu['hz']:.1f} Hz", f"Quaternion normu sapmış ({qn:.3f})."))
+                else:
+                    rows.append(("IMU", imu["topic"], "PASS", f"{imu['hz']:.1f} Hz", f"NaN/Inf yok; quaternion normu {qn:.3f}."))
         else:
-            self.output.append(
-                "Dry test failed! Issues detected in:\n" + "\n".join(failed_topics)
-            )
+            rows.append(("IMU", imu["topic"], "FAIL", "0.0 Hz", "3.0 saniyedir IMU mesajı alınamadı."))
 
-    def clear_output(self):
-        self.output.clear()
+        # 3. Pressure / Depth
+        depth = self.bridge.get_snapshot("depth")
+        if depth["alive"]:
+            pl = depth["payload"]
+            d = pl.get("depth", 0.0)
+            if not pl.get("finite", True):
+                rows.append(("Basınç / Derinlik", depth["topic"], "FAIL", f"{depth['hz']:.1f} Hz", "Geçersiz (NaN/Inf) derinlik verisi."))
+            elif not pl.get("in_range", True):
+                rows.append(("Basınç / Derinlik", depth["topic"], "WARN", f"{depth['hz']:.1f} Hz", f"Olağandışı değer: {d:.2f} m."))
+            else:
+                rows.append(("Basınç / Derinlik", depth["topic"], "PASS", f"{depth['hz']:.1f} Hz", f"Değerler aralıkta ({d:.2f} m)."))
+        else:
+            rows.append(("Basınç / Derinlik", depth["topic"], "FAIL", "0.0 Hz", "Derinlik sensörü verisi alınamadı."))
 
-    def test_thrusters(self):
-        """Publish motor commands to test thrusters for 1 second"""
-        try:
-            motor_cmd = UInt16MultiArray()
-            motor_cmd.data = [1600] * 8
+        # 4. DVL Connection (Dry Mode aware)
+        dvl_conn = self.bridge.get_snapshot("dvl_connection")
+        dvl_val = self.bridge.get_snapshot("dvl_validity")
+        connected = dvl_conn["alive"] and bool(dvl_conn["payload"].get("connected", False))
+        acoustic_ok = dvl_val["alive"] and bool(dvl_val["payload"].get("is_valid", False))
 
-            self.thruster_test_timer.start(1000)
-            self.output.append("Thruster test started! Running for 1 second...")
+        if dry_dvl:
+            if connected and acoustic_ok:
+                rows.append(("DVL Bağlantısı", dvl_conn["topic"], "PASS", f"{dvl_conn['hz']:.1f} Hz", "Donanım linki BAĞLI ve akustik veri aktif."))
+            elif connected:
+                rows.append(
+                    (
+                        "DVL Bağlantısı",
+                        dvl_conn["topic"],
+                        "PASS",
+                        f"{dvl_conn['hz']:.1f} Hz",
+                        "Donanım linki BAĞLI (Kuru Mod — su dışı akustik veri kapalı).",
+                    )
+                )
+            else:
+                rows.append(("DVL Bağlantısı", dvl_conn["topic"], "FAIL", "0.0 Hz", "DVL connection_status topic'i yok veya kopuk."))
+        else:
+            if connected and acoustic_ok:
+                rows.append(("DVL Bağlantısı", dvl_conn["topic"], "PASS", f"{dvl_val['hz']:.1f} Hz", "Link BAĞLI ve su içi akustik ölçüm geçerli."))
+            else:
+                note = "Link kopuk." if not connected else "Link bağlı ancak akustik ölçüm geçersiz."
+                rows.append(("DVL Bağlantısı", dvl_conn["topic"], "FAIL", f"{dvl_conn['hz']:.1f} Hz", note))
 
-            # Start continuous publishing
-            self.thruster_publishing = True
-            self.thruster_thread = threading.Thread(
-                target=self.publish_thrusters, args=(motor_cmd,)
-            )
-            self.thruster_thread.start()
+        # 5. Battery / Power
+        power = self.bridge.get_snapshot("power")
+        if power["alive"]:
+            pl = power["payload"]
+            v = pl.get("voltage")
+            pct = pl.get("percentage")
+            p_txt = f" · %{int(round(pct))}" if pct is not None else ""
+            if v is not None and v < self.bridge.CRITICAL_VOLTAGE:
+                rows.append(("Batarya / Güç", power["topic"], "FAIL", f"{power['hz']:.1f} Hz", f"{v:.2f} V{p_txt} — kritik seviye, şarj gerekli!"))
+            elif v is not None and v < self.bridge.WARNING_VOLTAGE:
+                rows.append(("Batarya / Güç", power["topic"], "WARN", f"{power['hz']:.1f} Hz", f"{v:.2f} V{p_txt} — düşük voltaj uyarısı."))
+            else:
+                v_txt = f"{v:.2f} V" if v is not None else "OK"
+                rows.append(("Batarya / Güç", power["topic"], "PASS", f"{power['hz']:.1f} Hz", f"{v_txt}{p_txt} — test için güvenli seviye."))
+        else:
+            rows.append(("Batarya / Güç", power["topic"], "FAIL", "0.0 Hz", "Güç sensörü (power) verisi alınamadı."))
 
-        except Exception as e:
-            self.output.append(f"Error testing thrusters: {str(e)}")
+        # 6. Propulsion / Thruster controller status
+        prop = self.bridge.get_snapshot("propulsion")
+        if prop["alive"]:
+            online = bool(prop["payload"].get("online", False))
+            if online:
+                rows.append(("Thruster / Kontrolcü", prop["topic"], "PASS", f"{prop['hz']:.1f} Hz", "Propulsion board çevrimiçi ve heartbeat aktif."))
+            else:
+                rows.append(("Thruster / Kontrolcü", prop["topic"], "WARN", f"{prop['hz']:.1f} Hz", "Propulsion board bağlı ancak killswitch/disarmed."))
+        else:
+            rows.append(("Thruster / Kontrolcü", prop["topic"], "FAIL", "0.0 Hz", "propulsion_board/status verisi alınamadı."))
 
-    def stop_thruster_test(self):
-        try:
-            self.thruster_test_timer.stop()
-            self.thruster_publishing = False
+        self._results = rows
+        self._populate_table(rows)
 
-            if self.thruster_thread is not None:
-                self.thruster_thread.join()
-                self.thruster_thread = None
+        total = len(rows)
+        passed = sum(1 for r in rows if r[2] == "PASS")
+        warned = sum(1 for r in rows if r[2] == "WARN")
+        failed = sum(1 for r in rows if r[2] == "FAIL")
+        first_fail = next((r[0] for r in rows if r[2] == "FAIL"), "")
 
-            stop_cmd = UInt16MultiArray()
-            stop_cmd.data = [0] * 8
-            self.thruster_pub.publish(stop_cmd)
+        self.kpi_total["value"].setText(str(total))
+        self.kpi_pass["value"].setText(str(passed))
+        self.kpi_warn["value"].setText(str(warned))
+        self.kpi_fail["value"].setText(str(failed))
 
-            self.output.append("Thruster test completed.")
+        if not passive:
+            ts = datetime.now().strftime("%H:%M:%S")
+            self.progress.setValue(100)
+            self.pct_lbl.setText("%100 · Tamamlandı")
+            if failed == 0:
+                self.status_lbl.setText(f"Kuru test tamamlandı — tüm kritik kontroller geçti ({ts}).")
+                self.status_lbl.setStyleSheet(f"color: {GREEN};")
+                self.bridge.log_event("ok", f"Kuru test tamamlandı: {passed}/{total} PASS, {warned} WARN.")
+            else:
+                self.status_lbl.setText(f"Kuru test tamamlandı — {failed} kritik hata bulundu ({ts}).")
+                self.status_lbl.setStyleSheet(f"color: {RED};")
+                self.bridge.log_event("fail", f"Kuru test tamamlandı: {failed} kritik hata ({first_fail}).")
 
-        except Exception as e:
-            self.output.append(f"Error stopping thrusters: {str(e)}")
+        self.summary_updated.emit(total, passed, warned, failed, first_fail)
 
-    def start_teleop(self):
-        cmd = [
-            "ros2",
-            "launch",
-            "auv_teleop",
-            "start_teleop.launch",
-            sim_time_arg(get_node()),
+    def _populate_table(self, rows):
+        self.table.setRowCount(len(rows))
+        for i, (comp, topic, status, freq, note) in enumerate(rows):
+            self.table.setRowHeight(i, 44)
+            is_fail = status == "FAIL"
+            bg = QColor("#241116") if is_fail else QColor("#12161F")
+
+            comp_item = QTableWidgetItem(comp)
+            comp_item.setFont(make_font(10, bold=True))
+            comp_item.setForeground(QColor(TEXT_PRIMARY))
+            comp_item.setBackground(bg)
+
+            topic_item = QTableWidgetItem(topic)
+            topic_item.setFont(make_font(9, mono=True))
+            topic_item.setForeground(QColor(TEXT_SECONDARY))
+            topic_item.setBackground(bg)
+
+            freq_item = QTableWidgetItem(freq)
+            freq_item.setFont(make_font(9, bold=True))
+            freq_item.setForeground(QColor(RED if is_fail else TEXT_PRIMARY))
+            freq_item.setBackground(bg)
+
+            note_item = QTableWidgetItem(note)
+            note_item.setFont(make_font(9))
+            note_item.setForeground(QColor(RED if is_fail else TEXT_SECONDARY))
+            note_item.setBackground(bg)
+
+            # Empty cell behind StatusPill widget
+            placeholder = QTableWidgetItem("")
+            placeholder.setBackground(bg)
+
+            self.table.setItem(i, 0, comp_item)
+            self.table.setItem(i, 1, topic_item)
+            self.table.setItem(i, 2, placeholder)
+            self.table.setItem(i, 3, freq_item)
+            self.table.setItem(i, 4, note_item)
+
+            variant = {"PASS": "ok", "WARN": "warn", "FAIL": "fail"}.get(status, "neutral")
+            cell_w = QWidget()
+            cell_w.setStyleSheet(f"background-color: {bg.name()};")
+            ch = QHBoxLayout(cell_w)
+            ch.setContentsMargins(6, 0, 6, 0)
+            ch.setAlignment(Qt.AlignCenter)
+            ch.addWidget(StatusPill(status, variant=variant, dot=True, compact=True))
+            self.table.setCellWidget(i, 2, cell_w)
+
+    def copy_report(self):
+        ts = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        lines = [
+            f"TALUY AUV Kuru Test Raporu ({ts})",
+            f"Mod: {'DVL Kuru Modu' if self.dry_dvl_check.isChecked() else 'Tam Su İçi Mod'}",
+            "-" * 60,
         ]
-        if self.xbox_check.isChecked():
-            cmd.append("controller:=xbox")
-        print(f"Executing: {' '.join(cmd)}")
-        self.launch_process = subprocess.Popen(cmd)
-
-    def stop_teleop(self):
-        if self.launch_process is not None:
-            print("Terminating teleop process...")
-            self.launch_process.terminate()
-            try:
-                self.launch_process.wait(timeout=2)
-            except subprocess.TimeoutExpired:
-                print("Process did not terminate, killing it...")
-                self.launch_process.kill()
-            self.launch_process = None
-        else:
-            print("No teleop process to stop.")
-
-    def start_control_enable_publishing(self):
-        self.enable_publishing = True
-        self.enable_thread = threading.Thread(target=self.publish_enable)
-        self.enable_thread.start()
-
-    def stop_control_enable_publishing(self):
-        self.enable_publishing = False
-        if self.enable_thread is not None:
-            self.enable_thread.join()
-            self.enable_thread = None
-
-    def publish_enable(self):
-        rate = Rate(get_node(), 20)
-        while self.enable_publishing and rclpy.ok():
-            self.enable_pub.publish(True)
-            rate.sleep()
-
-    def publish_thrusters(self, motor_cmd):
-        rate = Rate(get_node(), 20)  # 20 Hz
-        while self.thruster_publishing and rclpy.ok():
-            self.thruster_pub.publish(motor_cmd)
-            rate.sleep()
-
-    def power_callback(self, msg):
-        self.voltage = msg.voltage
-
-    def update_voltage_display(self):
-        if self.voltage is not None:
-            self.voltage_label.setText(f"Voltage: {self.voltage:.2f}V")
-            if self.voltage < self.critical_threshold:
-                self.voltage_label.setStyleSheet("color: red;")
-                self.voltage_status_label.setText("Immediate Recharge Required")
-                self.voltage_status_label.setStyleSheet("color: red;")
-            elif self.voltage < self.warning_threshold:
-                self.voltage_label.setStyleSheet("color: orange;")
-                self.voltage_status_label.setText("Recharge Batteries")
-                self.voltage_status_label.setStyleSheet("color: orange;")
-            else:
-                self.voltage_label.setStyleSheet("color: black;")
-                self.voltage_status_label.setText("")
-                self.voltage_status_label.setStyleSheet("")
-        else:
-            self.voltage_label.setText("Voltage: N/A")
-            self.voltage_status_label.setText("")
-            self.voltage_status_label.setStyleSheet("color: gray;")
+        for comp, topic, status, freq, note in self._results:
+            lines.append(f"[{status}] {comp} ({topic}) | {freq} | {note}")
+        text = "\n".join(lines)
+        QApplication.clipboard().setText(text)
+        old = self.copy_btn.text()
+        self.copy_btn.setText("✓ Kopyalandı")
+        QTimer.singleShot(1600, lambda: self.copy_btn.setText(old))
+        self.bridge.log_event("ok", "Kuru test raporu panoya kopyalandı.")
