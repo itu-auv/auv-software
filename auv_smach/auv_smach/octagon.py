@@ -163,7 +163,6 @@ class PickAndDropSequence(smach.StateMachine):
             outcomes=["succeeded", "preempted", "aborted"],
         )
         base_link = get_base_link()
-        # config/octagon.yaml, or octagon_sim.yaml in the simulator
         config = get_param(get_node(), "~octagon")
         gripper_frame = config["gripper_frame"]
         keep_object_orientation = target_object in {"pill_link", "nutbolt_link"}

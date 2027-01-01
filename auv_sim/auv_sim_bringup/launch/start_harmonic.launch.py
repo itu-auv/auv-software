@@ -34,8 +34,7 @@ TABLE_CENTER = (13.0, -4.25)
 
 
 def table_objects_sdf(models):
-    """The four octagon objects at random free spots on the table. They are part of the
-    world file because the GUI can miss models created while it is still loading."""
+    """Table objects at random free spots."""
     spots, sdf = [], ""
     for item in TABLE_OBJECTS:
         for _ in range(1000):

@@ -28,7 +28,7 @@ from tf2_ros import Buffer, TransformListener, TransformException
 
 
 TABLE_OBJECTS = ("pill", "nutbolt", "electric", "bandaid")
-# servo command of auv_smach's GripperAngleClose/OpenState -> finger joint angle (rad)
+# servo command -> finger angle (rad)
 GRIPPER_CLOSED = (1050.0, -0.15)
 GRIPPER_OPEN = (2300.0, 0.25)
 
@@ -111,7 +111,6 @@ class SimulationMocks(Node):
                 clock=Clock(clock_type=ClockType.STEADY_TIME),
             )
         else:
-            # the world file already has the first of each
             self.table_counts = {item: 1 for item in TABLE_OBJECTS}
         self.get_logger().info(
             "Ideal mocks: 16 V, healthy board, enable=false; sim/set_enabled controls enable. "

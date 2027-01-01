@@ -1,12 +1,11 @@
-# Picking and dropping in the octagon task (auv_smach/octagon.py), values for the vehicle.
-# octagon_sim.yaml has the simulator's; start.launch picks one of the two.
+# vehicle; the simulator uses octagon_sim.yaml
 /**:
   ros__parameters:
     octagon:
-      gripper_frame: taluy/gripper_link_p2 # aligned with the object and the basket
-      pick_distance_threshold_round: 0.05 # m, horizontal; pill and nutbolt
-      pick_distance_threshold_flat: 0.05 # m, horizontal; electric and bandaid
-      pick_abort_if_misaligned: false # true: do not descend if still off target when the alignment times out
+      gripper_frame: taluy/gripper_link_p2
+      pick_distance_threshold_round: 0.05
+      pick_distance_threshold_flat: 0.05
+      pick_abort_if_misaligned: false # true: skip the object if still off target
       pick_depth: -1.03 # m, base_link in odom
-      pick_depth_threshold: 0.05 # m
-      drop_distance_threshold: 0.1 # m, horizontal
+      pick_depth_threshold: 0.05
+      drop_distance_threshold: 0.1

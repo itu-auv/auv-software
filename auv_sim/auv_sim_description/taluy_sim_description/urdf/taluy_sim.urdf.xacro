@@ -23,8 +23,7 @@
       <robot_base_frame>$(arg namespace)/base_link</robot_base_frame>
     </plugin>
   </gazebo>
-  <!-- gripper: both fingers follow one opening angle (rad, + opens); sim_hardware_mocks.py
-       converts actuators/gripper*/set_angle to it -->
+  <!-- gripper -->
   <gazebo>
     <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
       <joint_name>$(arg namespace)/finger_left_joint</joint_name>

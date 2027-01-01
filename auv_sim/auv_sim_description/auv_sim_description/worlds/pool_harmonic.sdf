@@ -463,9 +463,7 @@
       <pose>13.0 -4.25 -2 0 0 0</pose>
       <link name="robosub_octagon">
         <pose>0 0 0 0 0 0</pose>
-        <!-- Boxes in place of octagon.dae: gz-sim takes a mesh as zero-thickness sheets, and a
-             dropped object moves about 3 cm per step, so it could pass through them. Surfaces are
-             the mesh's; the table and basket floors are 10 cm thick downwards. -->
+        <!-- boxes, because dropped objects can pass through octagon.dae -->
         <collision name="table_floor_col">
           <pose>0 0 0.5803 0 0 0</pose>
           <geometry>
