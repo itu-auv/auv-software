@@ -58,10 +58,8 @@ target_link_libraries(object_plane_fitter_node ${PCL_LIBRARIES})
 target_link_libraries(object_plane_fitter_node cv_bridge::cv_bridge ${geometry_msgs_TARGETS} message_filters::message_filters rclcpp::rclcpp ${sensor_msgs_TARGETS} ${std_srvs_TARGETS} tf2::tf2 tf2_ros::tf2_ros ${vision_msgs_TARGETS})
 
 install(PROGRAMS
-  scripts/gate_trajectory_publisher.py
-  scripts/bin_trajectory_publisher.py
-  scripts/torpedo_frame_publisher.py
-  scripts/octagon_trajectory_publisher.py
+  scripts/trajectory_publisher.py
+  scripts/trajectory_gui.py
   scripts/acoustic_transmitter.py
   scripts/waypoint_gui.py
   scripts/waypoint_publisher.py

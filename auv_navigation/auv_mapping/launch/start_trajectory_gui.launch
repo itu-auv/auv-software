@@ -1,0 +1,15 @@
+<?xml version="1.0"?>
+<launch>
+    <arg name="namespace" default="taluy" />
+    <arg name="set_config_service" default="trajectory_publisher_node/set_config" />
+    <!-- JSON file to edit; empty opens auv_mapping's config/trajectory_config.json -->
+    <arg name="config_file" default="" />
+
+    <group>
+      <push_ros_namespace namespace="$(var namespace)" />
+        <node name="trajectory_gui" pkg="auv_mapping" exec="trajectory_gui.py" output="screen">
+            <param name="set_config_service" value="$(var set_config_service)" />
+            <param name="config_file" value="$(var config_file)" />
+        </node>
+    </group>
+</launch>
