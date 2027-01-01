@@ -6,9 +6,9 @@ from rclpy.duration import Duration
 from std_srvs.srv import SetBool
 from std_srvs.srv import Empty
 from std_srvs.srv import Trigger
-from auv_msgs.srv import SetObjectTransform
 from std_msgs.msg import Bool
-from auv_smach.tf_utils import get_base_link
+from auv_smach.tf_utils import get_base_link, publish_fixed_transform
+from geometry_msgs.msg import TransformStamped
 from auv_smach.common import (
     CancelAlignControllerState,
     ClearObjectMapState,
@@ -91,20 +91,19 @@ class OdometryEnableState(smach_ros.ServiceState):
         )
 
 
-class SetStartFrameState(smach_ros.ServiceState):
+class SetStartFrameState(smach.State):
     def __init__(self, frame_name: str):
-        transform_request = SetObjectTransform.Request()
-        transform_request.transform.header.frame_id = get_base_link()
-        transform_request.transform.child_frame_id = frame_name
-        transform_request.transform.transform.rotation.w = 1.0
+        smach.State.__init__(self, outcomes=["succeeded", "preempted", "aborted"])
+        self.frame_name = frame_name
 
-        smach_ros.ServiceState.__init__(
-            self,
-            get_node(),
-            "set_object_transform",
-            SetObjectTransform,
-            request=transform_request,
-        )
+    def execute(self, userdata):
+        transform = TransformStamped()
+        transform.header.frame_id = get_base_link()
+        transform.child_frame_id = self.frame_name
+        transform.transform.rotation.w = 1.0
+        if publish_fixed_transform(transform):
+            return "succeeded"
+        return "aborted"
 
 
 class InitializeState(smach.State):

@@ -102,8 +102,8 @@
             <remap from="dvl/enable" to="sensors/dvl/enable"/>
             <remap from="localization_enable" to="auv_localization_node/enable"/>
 
-            <!--red_buoy.py-->
-            <remap from="set_object_transform" to="map/set_object_transform"/>
+            <!--publish_fixed_transform (initialize, common, red_buoy)-->
+            <remap from="fixed_object_transforms" to="map/fixed_object_transforms"/>
 
             <!--bin.py-->
             <remap from="toggle_bin_trajectory" to="toggle_bin_trajectory"/>

@@ -5,7 +5,7 @@ from tf_transformations import (
     quaternion_matrix,
 )
 import rclpy
-from auv_common_lib.ros import get_param, service_client, Rate
+from auv_common_lib.ros import get_param, Rate
 from auv_common_lib import ros
 from rclpy.node import Node
 from rclpy.duration import Duration
@@ -15,7 +15,6 @@ from geometry_msgs.msg import Pose, TransformStamped
 from std_srvs.srv import SetBool
 from auv_common_lib.reconfigure import Server
 
-from auv_msgs.srv import SetObjectTransform
 
 # name, default, description, min, max
 TorpedoTrajectoryConfig = [
@@ -87,10 +86,9 @@ class TorpedoTransformServiceNode(Node):
         self.tf_buffer = tf2_ros.Buffer()
         self.tf_listener = tf2_ros.TransformListener(self.tf_buffer, self)
 
-        self.set_object_transform_service = service_client(
-            self, SetObjectTransform, "set_object_transform"
+        self.set_object_transform_pub = self.create_publisher(
+            TransformStamped, "fixed_object_transforms", 10
         )
-        self.set_object_transform_service.wait_for_service()
 
         self.odom_frame = "odom"
         self.robot_frame = get_param(self, "~robot_frame", "taluy/base_link")
@@ -157,13 +155,7 @@ class TorpedoTransformServiceNode(Node):
         return t
 
     def send_transform(self, transform):
-        req = SetObjectTransform.Request()
-        req.transform = transform
-        resp = self.set_object_transform_service.call(req)
-        if not resp.success:
-            self.get_logger().error(
-                f"Failed to set transform for {transform.child_frame_id}: {resp.message}"
-            )
+        self.set_object_transform_pub.publish(transform)
 
     def _load_hole_fire_config(self, hole_name: str) -> dict:
         return {

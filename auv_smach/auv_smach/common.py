@@ -10,7 +10,12 @@ import tf2_ros
 import tf_transformations as transformations
 import math
 import angles
-from auv_smach.tf_utils import get_tf_buffer, get_base_link, reset_tf_buffer
+from auv_smach.tf_utils import (
+    get_tf_buffer,
+    get_base_link,
+    reset_tf_buffer,
+    publish_fixed_transform,
+)
 from auv_common_lib.transform import lookup_fresh_transform
 
 from std_srvs.srv import Trigger, SetBool
@@ -22,7 +27,6 @@ from auv_msgs.action import FollowPath
 from auv_msgs.srv import (
     PlanPath,
     SetDepth,
-    SetObjectTransform,
     SetDetectionFocus,
 )
 
@@ -644,10 +648,7 @@ class SetFrameLookingAtState(smach.State):
         self.duration_time = duration_time
         self.tf_buffer = get_tf_buffer()
         self.rate = Rate(get_node(), 10)
-        self.set_object_transform_service = service_client(
-            get_node(), SetObjectTransform, "set_object_transform"
-        )
-
+        
     def execute(self, userdata):
         start_time = get_node().get_clock().now()
         end_time = start_time + Duration(seconds=self.duration_time)
@@ -687,14 +688,7 @@ class SetFrameLookingAtState(smach.State):
                 t.transform.rotation.z = quaternion[2]
                 t.transform.rotation.w = quaternion[3]
 
-                req = SetObjectTransform.Request()
-                req.transform = t
-                res = self.set_object_transform_service(req)
-
-                if not res.success:
-                    get_node().get_logger().warning(
-                        f"SetObjectTransform failed: {res.message}"
-                    )
+                publish_fixed_transform(t)
 
                 time_remaining = (
                     end_time - get_node().get_clock().now()
@@ -1561,9 +1555,6 @@ class CreateFrameAtCurrentPositionState(smach.State):
         self.current_pose_frame = current_pose_frame
         self.reference_frame = reference_frame
         self.tf_buffer = get_tf_buffer()
-        self.set_object_transform_service = service_client(
-            get_node(), SetObjectTransform, "set_object_transform"
-        )
 
     def execute(self, userdata):
         if self.preempt_requested():
@@ -1586,14 +1577,11 @@ class CreateFrameAtCurrentPositionState(smach.State):
             )
             new_transform.transform.rotation = current_transform.transform.rotation
 
-            req = SetObjectTransform.Request()
-            req.transform = new_transform
-            res = self.set_object_transform_service(req)
-
-            if not res.success:
+            if not publish_fixed_transform(new_transform):
                 get_node().get_logger().error(
-                    f"CreateFrameAtCurrentPositionState: Failed to create frame '{self.current_pose_frame}': {res.message}"
+                    f"CreateFrameAtCurrentPositionState: Failed to create frame '{self.current_pose_frame}'"
                 )
+                return "aborted"
                 return "aborted"
 
             return "succeeded"
@@ -1610,7 +1598,7 @@ class CreateFrameAtCurrentPositionState(smach.State):
 
         except Exception as e:
             get_node().get_logger().error(
-                f"CreateFrameAtCurrentPositionState: Service call failed: {e}"
+                f"CreateFrameAtCurrentPositionState: Failed to create frame.: {e}"
             )
             return "aborted"
 
@@ -1639,9 +1627,7 @@ class CreateRotatingFrameState(smach.State):
         self.full_rotation = full_rotation
         self.tf_buffer = get_tf_buffer()
         self.rate = Rate(get_node(), rate_hz)
-        self.set_object_transform_service = service_client(
-            get_node(), SetObjectTransform, "set_object_transform"
-        )
+        
 
     def is_transform_available(self):
         if not self.look_at_frame:
@@ -1748,15 +1734,9 @@ class CreateRotatingFrameState(smach.State):
                 t.transform.rotation.y = qy
                 t.transform.rotation.z = qz
                 t.transform.rotation.w = qw
-                req = SetObjectTransform.Request()
-                req.transform = t
-                res = self.set_object_transform_service(req)
-                if not res.success:
-                    get_node().get_logger().warning(
-                        "SetObjectTransform failed: %s" % (res.message,)
-                    )
+                publish_fixed_transform(t)
             except Exception as e:
-                get_node().get_logger().warning("Service call failed: %s" % (str(e),))
+                get_node().get_logger().warning("Failed to publish rotating frame: %s" % (str(e),))
                 return "aborted"
             self.rate.sleep()
 
