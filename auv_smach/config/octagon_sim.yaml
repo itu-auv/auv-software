@@ -1,11 +1,11 @@
-# octagon.yaml for the simulator's gripper, table and pool depth.
+# simulator; the vehicle uses octagon.yaml
 /**:
   ros__parameters:
     octagon:
-      gripper_frame: taluy/gripper_link # the middle of the fingers; they miss a pill 2 cm off along x
-      pick_distance_threshold_round: 0.03 # the fingers hold these within 1 cm along x
-      pick_distance_threshold_flat: 0.05 # wider than the grip: in tests these held up to 3.1 cm and mostly slipped from 3.4 cm
+      gripper_frame: taluy/gripper_link
+      pick_distance_threshold_round: 0.03
+      pick_distance_threshold_flat: 0.05
       pick_abort_if_misaligned: true
-      pick_depth: -0.929 # the fingers touch the table at about -0.939 and miss the flat objects at about -0.904
+      pick_depth: -0.919 # the fingers touch the table at about -0.939
       pick_depth_threshold: 0.015
-      drop_distance_threshold: 0.05 # the basket leaves about 7 cm on its narrow side
+      drop_distance_threshold: 0.05
