@@ -16,7 +16,6 @@ from std_srvs.srv import SetBool
 from std_msgs.msg import Float64
 from std_srvs.srv import Trigger
 from auv_msgs.srv import SetTrajectoryConfig
-from auv_msgs.srv import SetObjectTransform
 from auv_common_lib.ros import service_client, Rate
 from auv_common_lib import ros
 from auv_common_lib.reconfigure import Client as DynamicReconfigureClient
@@ -918,17 +917,15 @@ class TrajectoryPublisherNode(Node):
         
         )
 
-        self.transform_client = self.create_client(
-            SetObjectTransform,
-            "set_object_transform"
+        self.transform_pub = self.create_publisher(
+            TransformStamped,
+            "fixed_object_transforms",
+            10
         )
 
 
 
 
-        #created to prevent service queue 
-        self.pending_transforms = {}
-        self.transform_timeout = 2.0
         
         #service and mission variables
         self.selected_role = None
@@ -1063,69 +1060,17 @@ class TrajectoryPublisherNode(Node):
     #sending transform to map server
     def send_transform(self, transform):
 
-        frame_name = transform.child_frame_id
-
-        if frame_name in self.pending_transforms:
-            return
-
-        if not self.transform_client.service_is_ready():
+        if self.transform_pub.get_subscription_count() == 0:
 
             self.get_logger().warning(
-                "SetObjectTransform service is not ready",
+                "Nobody is listening on fixed_object_transforms",
                 throttle_duration_sec=5.0
             )
 
             return
 
-        request = SetObjectTransform.Request()
-        request.transform = transform
+        self.transform_pub.publish(transform)
 
-        try:
-
-            future = self.transform_client.call_async(request)
-
-            self.pending_transforms[frame_name] = (
-                future,
-                time.monotonic()
-            )
-
-        except Exception as e:
-
-            self.get_logger().error(
-                f"Service request failed for {frame_name}: {e}"
-            )
-
-    def check_pending_transforms(self):
-
-        now = time.monotonic()
-
-        for frame_name, (future, sent_at) in list(self.pending_transforms.items()):
-
-            if future.done():
-
-                try:
-
-                    response = future.result()
-
-                    if not response.success:
-                        self.get_logger().warning(response.message)
-
-                except Exception as e:
-
-                    self.get_logger().error(str(e))
-
-                del self.pending_transforms[frame_name]
-
-            elif now - sent_at >= self.transform_timeout:
-
-                self.transform_client.remove_pending_request(future)
-
-                del self.pending_transforms[frame_name]
-
-                self.get_logger().warning(
-                    f"Transform service timeout: {frame_name}"
-                )
-        
 
     def calculate_generator(self, generator, world_frame, robot_frame):
 
@@ -1349,8 +1294,6 @@ class TrajectoryPublisherNode(Node):
         previous_config = None
 
         while rclpy.ok():
-
-            self.check_pending_transforms()
 
             with self.state_lock:
 
