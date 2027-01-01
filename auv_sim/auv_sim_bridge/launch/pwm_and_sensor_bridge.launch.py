@@ -34,6 +34,11 @@ def generate_launch_description():
         name="taluy_command_bridge",
         arguments=[
             bridge_arg("/world/", world, "/control@ros_gz_interfaces/srv/ControlWorld"),
+            bridge_arg(
+                "/model/",
+                namespace,
+                "/gripper/cmd_pos@std_msgs/msg/Float64]gz.msgs.Double",
+            ),
         ]
         + [
             bridge_arg(

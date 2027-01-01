@@ -6,37 +6,302 @@
     <link name="robosub_octagon">
       <pose>0 0 0 0 0 0</pose>
 
-      <!-- Main collision for the octagon walls -->
-      <collision name="octagon_walls_col">
-        <pose>0 0 0 0 0 0</pose>
+      <!-- boxes, because dropped objects can pass through octagon.dae -->
+      <collision name="table_floor_col">
+        <pose>0 0 0.5803 0 0 0</pose>
         <geometry>
-          <mesh>
-            <uri>model://robosub_octagon/meshes/octagon.dae</uri>
-          </mesh>
+          <box>
+            <size>0.6096 0.6096 0.1</size>
+          </box>
         </geometry>
-        <surface>
-          <friction>
-            <ode>
-              <mu>100.0</mu>
-              <mu2>100.0</mu2>
-              <slip1>0.0</slip1>
-              <slip2>0.0</slip2>
-            </ode>
-          </friction>
-          <bounce>
-            <restitution_coefficient>0.0</restitution_coefficient>
-            <threshold>100000.0</threshold>
-          </bounce>
-          <contact>
-            <ode>
-              <kp>10000000</kp>
-              <kd>1000</kd>
-              <max_vel>0.1</max_vel>
-              <min_depth>0.001</min_depth>
-            </ode>
-          </contact>
-        </surface>
-        <max_contacts>100</max_contacts>
+      </collision>
+      <collision name="table_lip_front_col">
+        <pose>0.3013 0 0.6445 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.0071 0.6096 0.0401</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="table_lip_back_col">
+        <pose>-0.3013 0 0.6445 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.0071 0.6096 0.0401</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="table_lip_left_col">
+        <pose>0 0.3013 0.6445 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.6096 0.0071 0.0401</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="table_lip_right_col">
+        <pose>0 -0.3013 0.6445 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.6096 0.0071 0.0401</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="basket_warning_floor_col">
+        <pose>-0.0214 0.4319 0.5007 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.278 0.1906 0.1</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="basket_warning_wall_x_pos_col">
+        <pose>0.1328 0.4319 0.6174 0 0.2205 0</pose>
+        <geometry>
+          <box>
+            <size>0.01 0.2216 0.139</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="basket_warning_wall_x_neg_col">
+        <pose>-0.1756 0.4319 0.6174 0 -0.2205 0</pose>
+        <geometry>
+          <box>
+            <size>0.01 0.2216 0.139</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="basket_warning_wall_y_pos_col">
+        <pose>-0.0214 0.5372 0.6177 -0.1522 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.329 0.01 0.1372</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="basket_warning_wall_y_neg_col">
+        <pose>-0.0214 0.3266 0.6177 0.1522 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.329 0.01 0.1372</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="basket_redcross_floor_col">
+        <pose>-0.0214 -0.4319 0.5007 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.278 0.1906 0.1</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="basket_redcross_wall_x_pos_col">
+        <pose>0.1328 -0.4319 0.6174 0 0.2205 0</pose>
+        <geometry>
+          <box>
+            <size>0.01 0.2216 0.139</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="basket_redcross_wall_x_neg_col">
+        <pose>-0.1756 -0.4319 0.6174 0 -0.2205 0</pose>
+        <geometry>
+          <box>
+            <size>0.01 0.2216 0.139</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="basket_redcross_wall_y_pos_col">
+        <pose>-0.0214 -0.3266 0.6177 -0.1522 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.329 0.01 0.1372</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="basket_redcross_wall_y_neg_col">
+        <pose>-0.0214 -0.5372 0.6177 0.1522 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.329 0.01 0.1372</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="pipe_1_col">
+        <pose>0.307 0 0.0165 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.0254 1.1058 0.0254</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="pipe_2_col">
+        <pose>0.307 0 0.6155 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.0254 0.571 0.0254</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="pipe_3_col">
+        <pose>0.307 0.304 0.3155 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.0254 0.0254 0.563</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="pipe_4_col">
+        <pose>0.307 -0.304 0.3155 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.0254 0.0254 0.563</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="pipe_5_col">
+        <pose>-0.307 0 0.0165 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.0254 1.1058 0.0254</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="pipe_6_col">
+        <pose>-0.307 0 0.6155 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.0254 0.571 0.0254</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="pipe_7_col">
+        <pose>-0.307 0.304 0.3155 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.0254 0.0254 0.563</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="pipe_8_col">
+        <pose>-0.307 -0.304 0.3155 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.0254 0.0254 0.563</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="pipe_9_col">
+        <pose>0.369 0 0.6775 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.0254 0.571 0.0254</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="pipe_10_col">
+        <pose>-0.369 0 0.6775 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.0254 0.571 0.0254</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="pipe_11_col">
+        <pose>0 0.304 0.6775 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.584 0.0254 0.0254</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="pipe_12_col">
+        <pose>0 0.304 0.3085 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.581 0.0254 0.0254</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="pipe_13_col">
+        <pose>0 -0.304 0.6775 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.584 0.0254 0.0254</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="pipe_14_col">
+        <pose>0 -0.304 0.3085 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.581 0.0254 0.0254</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="pipe_15_col">
+        <pose>1.3716 0 2 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.0254 1.1468 0.0254</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="pipe_16_col">
+        <pose>0.9699 0.9699 2 0 0 0.7854</pose>
+        <geometry>
+          <box>
+            <size>0.0254 1.1468 0.0254</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="pipe_17_col">
+        <pose>0 1.3716 2 0 0 1.5708</pose>
+        <geometry>
+          <box>
+            <size>0.0254 1.1468 0.0254</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="pipe_18_col">
+        <pose>-0.9699 0.9699 2 0 0 2.3562</pose>
+        <geometry>
+          <box>
+            <size>0.0254 1.1468 0.0254</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="pipe_19_col">
+        <pose>-1.3716 0 2 0 0 3.1416</pose>
+        <geometry>
+          <box>
+            <size>0.0254 1.1468 0.0254</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="pipe_20_col">
+        <pose>-0.9699 -0.9699 2 0 0 3.927</pose>
+        <geometry>
+          <box>
+            <size>0.0254 1.1468 0.0254</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="pipe_21_col">
+        <pose>0 -1.3716 2 0 0 4.7124</pose>
+        <geometry>
+          <box>
+            <size>0.0254 1.1468 0.0254</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="pipe_22_col">
+        <pose>0.9699 -0.9699 2 0 0 5.4978</pose>
+        <geometry>
+          <box>
+            <size>0.0254 1.1468 0.0254</size>
+          </box>
+        </geometry>
       </collision>
 
       <!-- Additional collision box for the base to prevent going under -->

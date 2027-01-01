@@ -204,6 +204,7 @@ def start(context):
                     "x": LaunchConfiguration("x"),
                     "y": LaunchConfiguration("y"),
                     "yaw": LaunchConfiguration("yaw"),
+                    "table_objects": "true",
                 },
             ),
             Node(
@@ -224,6 +225,7 @@ def start(context):
                         "world": world,
                         "use_sim_time": True,
                         "pinger_mode": LaunchConfiguration("pinger_mode"),
+                        "spawn_table_objects": False,
                     }
                 ],
                 output="screen",

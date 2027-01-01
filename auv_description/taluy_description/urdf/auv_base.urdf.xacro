@@ -13,7 +13,8 @@
       <inertial>
         <origin xyz="0 0 0" rpy="0 0 0"/>
         <mass value="29.8419"/>
-        <inertia ixx="0.1" iyy="0.1" izz="0.1" ixy="0.01" iyz="0.01" ixz="0.1"/>
+        <!-- from auv_control/config/taluy/default.yaml -->
+        <inertia ixx="0.943" iyy="2.12" izz="2.18" ixy="-0.0317" iyz="-0.107" ixz="0.129"/>
       </inertial>
       <visual>
         <origin xyz="0.0 0.0 0.0" rpy="0 0 0"/>

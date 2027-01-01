@@ -4,6 +4,9 @@
     <arg name="use_sim_time" default="false" description="true when running against the simulator" />
     <set_parameter name="use_sim_time" value="$(var use_sim_time)" />
     <arg name="enable_rate" default="20" />
+    <arg name="octagon_sim" default="$(var use_sim_time)" description="octagon task: use the simulator's gripper, tolerance and depth values" />
+    <let name="octagon_config" value="octagon.yaml" />
+    <let name="octagon_config" value="octagon_sim.yaml" if="$(var octagon_sim)" />
 
     <!-- State Mapping Definitions
          Path tokens (path1, path2, ...) resolve dynamically against
@@ -113,6 +116,7 @@
 
             <!-- octagon.py Gripper Service -->
             <remap from="actuators/gripper/close" to="actuators/gripper/close"/>
+            <param from="$(find-pkg-share auv_smach)/config/$(var octagon_config)" />
 
             <param name="test_mode" value="$(var test_mode)"/>
             <param name="state_map" value="$(var state_map)" />

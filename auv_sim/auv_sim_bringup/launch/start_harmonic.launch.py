@@ -2,6 +2,7 @@
 
 import os
 from pathlib import Path
+import random
 import subprocess
 import tempfile
 import math
@@ -27,6 +28,25 @@ from launch_ros.parameter_descriptions import ParameterValue
 import xacro
 
 ET.register_namespace("gz", "http://gazebosim.org/schemas")
+
+TABLE_OBJECTS = ("pill", "nutbolt", "electric", "bandaid")
+TABLE_CENTER = (13.0, -4.25)
+
+
+def table_objects_sdf(models):
+    """Table objects at random free spots."""
+    spots, sdf = [], ""
+    for item in TABLE_OBJECTS:
+        for _ in range(1000):
+            x, y = (c + random.uniform(-0.2, 0.2) for c in TABLE_CENTER)
+            if all(math.hypot(x - px, y - py) >= 0.15 for px, py in spots):
+                break
+        spots.append((x, y))
+        model = ET.parse(models / item / "model.sdf").getroot().find("model")
+        model.set("name", item)
+        model.find("pose").text = f"{x} {y} -1.3 0 0 {random.uniform(0, 2 * math.pi)}"
+        sdf += ET.tostring(model, encoding="unicode")
+    return sdf
 
 
 def start(context):
@@ -141,6 +161,11 @@ def start(context):
         "taluy::taluy/base_link", f"{namespace}::{namespace}/base_link"
     )
     world_path = Path(temporary.name) / "taluy_harmonic.sdf"
+    if (
+        world_name == "pool"
+        and LaunchConfiguration("table_objects").perform(context).lower() == "true"
+    ):
+        model += table_objects_sdf(sim_share / "models")
     world_path.write_text(world.replace("</world>", model + "</world>"))
     plugin_dir = str(Path(get_package_prefix("auv_sim_bridge")) / "lib")
     resource_dir = os.pathsep.join(
@@ -231,6 +256,11 @@ def generate_launch_description():
             ),
             DeclareLaunchArgument("y", default_value=""),
             DeclareLaunchArgument("yaw", default_value=""),
+            DeclareLaunchArgument(
+                "table_objects",
+                default_value="false",
+                description="pool world: put the four task objects on the octagon table",
+            ),
             OpaqueFunction(function=start),
         ]
     )

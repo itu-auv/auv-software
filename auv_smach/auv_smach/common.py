@@ -1094,6 +1094,7 @@ class CheckAlignmentState(smach.State):
         use_frame_depth=False,
         closest_yaw=False,
         closest_yaw_180=False,
+        abort_on_timeout=False,
     ):
         smach.State.__init__(self, outcomes=["succeeded", "aborted", "preempted"])
         self.source_frame = source_frame
@@ -1107,6 +1108,7 @@ class CheckAlignmentState(smach.State):
         self.use_frame_depth = use_frame_depth
         self.closest_yaw = closest_yaw
         self.closest_yaw_180 = closest_yaw_180
+        self.abort_on_timeout = abort_on_timeout
         self.tf_buffer = get_tf_buffer()
         self.rate = Rate(get_node(), 10)
 
@@ -1184,6 +1186,7 @@ class CheckAlignmentState(smach.State):
     def execute(self, userdata):
         start_time = get_node().get_clock().now()
         first_success_time = None
+        aligned = False
 
         while (
             get_node().get_clock().now() - start_time
@@ -1222,11 +1225,17 @@ class CheckAlignmentState(smach.State):
                 else:
                     first_success_time = None
             else:
+                aligned = False
                 first_success_time = None
 
             self.rate.sleep()
 
         get_node().get_logger().warning("CheckAlignmentState: Timeout reached.")
+        if self.abort_on_timeout and not aligned:
+            get_node().get_logger().error(
+                f"CheckAlignmentState: '{self.source_frame}' is not aligned with '{self.target_frame}'."
+            )
+            return "aborted"
         return "succeeded"
 
 
@@ -1247,6 +1256,7 @@ class AlignFrame(smach.StateMachine):
         use_frame_depth=False,
         closest_yaw=False,
         closest_yaw_180=False,
+        abort_on_timeout=False,
     ):
         super().__init__(outcomes=["succeeded", "aborted", "preempted"])
 
@@ -1292,6 +1302,7 @@ class AlignFrame(smach.StateMachine):
                     use_frame_depth=use_frame_depth,
                     closest_yaw=closest_yaw,
                     closest_yaw_180=closest_yaw_180,
+                    abort_on_timeout=abort_on_timeout,
                 ),
                 transitions={
                     "succeeded": watch_succeeded_transition,

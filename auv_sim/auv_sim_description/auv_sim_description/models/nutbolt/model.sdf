@@ -9,11 +9,12 @@
   <link name="nutbolt_link">
       <pose>0 0 0 0 0 0</pose>
       <inertial>
+        <pose>0 0 0.025 0 0 0</pose>
         <mass>0.01</mass>
         <inertia>
-          <ixx>0.01</ixx>
-          <iyy>0.01</iyy>
-          <izz>0.01</izz>
+          <ixx>5.19e-06</ixx>
+          <iyy>5.19e-06</iyy>
+          <izz>6.21e-06</izz>
           <ixy>0</ixy>
           <ixz>0</ixz>
           <iyz>0</iyz>
