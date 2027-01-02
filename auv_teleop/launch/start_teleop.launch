@@ -14,6 +14,8 @@
 
     <node pkg="joy" exec="joy_node" name="joy_node" output="screen">
       <param name="device_id" value="$(var id)" />
+      <!-- joy_manager.py stops the vehicle when these repeated messages stop -->
+      <param name="autorepeat_rate" value="20.0" />
     </node>
 
     <node pkg="auv_teleop" exec="joy_manager.py" name="joystick_node" output="screen">

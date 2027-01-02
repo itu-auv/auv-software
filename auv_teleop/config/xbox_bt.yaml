@@ -1,0 +1,24 @@
+# Same layout as xbox.yaml, with the button and axis numbers used over Bluetooth
+/**:
+  ros__parameters:
+    buttons:
+      launch_torpedo1: 3
+      launch_torpedo2: 1
+      drop_ball: 4
+      z_axis_pos:
+        index: 7
+        gain: 0.4
+      z_axis_neg:
+        index: 6
+        gain: 0.4
+
+    axes:
+      x_axis:
+        index: [1, 7]
+        gain: 0.4
+      y_axis:
+        index: [0, 6]
+        gain: 0.4
+      yaw_axis:
+        index: [2]
+        gain: 0.5
