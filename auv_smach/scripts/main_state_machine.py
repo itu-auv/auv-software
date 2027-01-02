@@ -16,7 +16,7 @@ from auv_smach.random_pinger import RandomPingerTaskState
 from auv_smach.return_home import NavigateReturnThroughGateState
 from auv_smach.acoustic import AcousticTransmitter, AcousticReceiver
 from auv_smach.waypoints import DynamicPathExecutionState
-from auv_smach.prequal import SauvcPrequalState
+from auv_smach.prequal import GripperTestState, SauvcPrequalState
 from std_msgs.msg import Bool
 from auv_common_lib.reconfigure import Client
 from std_msgs.msg import String
@@ -423,6 +423,7 @@ class MainStateMachineNode:
                 },
             ),
             "SAUVC_PREQUAL": (SauvcPrequalState, {}),
+            "GRIPPER_TEST": (GripperTestState, {}),
         }
 
         # Validate and execute state machine

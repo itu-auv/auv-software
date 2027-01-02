@@ -12,6 +12,8 @@ from auv_smach.common import (
     CheckForTransformState,
     SetDepthState,
 )
+from auv_smach.initialize import DelayState
+from auv_smach.octagon import GripperAngleCloseState, GripperAngleOpenState
 from auv_smach.tf_utils import get_base_link
 
 
@@ -76,6 +78,9 @@ class SauvcPrequalState(smach.StateMachine):
         linear_velocity=0.25,
         angular_velocity=0.3,
         turn_bias=0.03,
+        pick_distance=0.35,
+        pick_depth=-1.03,
+        gripper_wait=2.0,
     ):
         super().__init__(outcomes=["succeeded", "preempted", "aborted"])
 
@@ -83,6 +88,8 @@ class SauvcPrequalState(smach.StateMachine):
         out_frame = "prequal_out_link"
         turn_frame = "prequal_turn_link"
         home_frame = "prequal_home_link"
+        pick_frame = "prequal_pick_link"
+        gripper_frame = "taluy/gripper_link_p2"
 
         def align(target_frame, timeout):
             return AlignFrame(
@@ -139,9 +146,99 @@ class SauvcPrequalState(smach.StateMachine):
                 "ALIGN_OUT",
                 align(out_frame, timeout=120.0),
                 transitions={
-                    "succeeded": "SET_TURN_FRAME",
+                    "succeeded": "OPEN_GRIPPER",
                     "preempted": "preempted",
                     "aborted": "aborted",
+                },
+            )
+            # Pick: a failed step goes on to the turn, so the run still gets home.
+            smach.StateMachine.add(
+                "OPEN_GRIPPER",
+                GripperAngleOpenState(),
+                transitions={
+                    "succeeded": "SET_PICK_FRAME",
+                    "preempted": "preempted",
+                    "aborted": "SET_TURN_FRAME",
+                },
+            )
+            smach.StateMachine.add(
+                "SET_PICK_FRAME",
+                SetFrameState(pick_frame, x=pick_distance),
+                transitions={
+                    "succeeded": "WAIT_PICK_FRAME",
+                    "preempted": "preempted",
+                    "aborted": "SET_TURN_FRAME",
+                },
+            )
+            smach.StateMachine.add(
+                "WAIT_PICK_FRAME",
+                CheckForTransformState(
+                    source_frame=base_link, target_frame=pick_frame, timeout=10.0
+                ),
+                transitions={
+                    "succeeded": "ALIGN_PICK",
+                    "preempted": "preempted",
+                    "aborted": "SET_TURN_FRAME",
+                },
+            )
+            smach.StateMachine.add(
+                "ALIGN_PICK",
+                AlignFrame(
+                    source_frame=gripper_frame,
+                    target_frame=pick_frame,
+                    dist_threshold=0.05,
+                    yaw_threshold=0.1,
+                    timeout=30.0,
+                    confirm_duration=3.0,
+                    max_linear_velocity=0.1,
+                    max_angular_velocity=0.1,
+                ),
+                transitions={
+                    "succeeded": "DEPTH_PICK",
+                    "preempted": "preempted",
+                    "aborted": "SET_TURN_FRAME",
+                },
+            )
+            smach.StateMachine.add(
+                "DEPTH_PICK",
+                SetDepthState(
+                    depth=pick_depth,
+                    max_velocity=0.07,
+                    depth_threshold=0.05,
+                    confirm_duration=2.0,
+                    timeout=20.0,
+                ),
+                transitions={
+                    "succeeded": "CLOSE_GRIPPER",
+                    "preempted": "preempted",
+                    "aborted": "DEPTH_UP",
+                },
+            )
+            smach.StateMachine.add(
+                "CLOSE_GRIPPER",
+                GripperAngleCloseState(),
+                transitions={
+                    "succeeded": "WAIT_GRIPPER",
+                    "preempted": "preempted",
+                    "aborted": "DEPTH_UP",
+                },
+            )
+            smach.StateMachine.add(
+                "WAIT_GRIPPER",
+                DelayState(delay_time=gripper_wait),
+                transitions={
+                    "succeeded": "DEPTH_UP",
+                    "preempted": "preempted",
+                    "aborted": "DEPTH_UP",
+                },
+            )
+            smach.StateMachine.add(
+                "DEPTH_UP",
+                SetDepthState(depth=depth, max_velocity=0.25),
+                transitions={
+                    "succeeded": "SET_TURN_FRAME",
+                    "preempted": "preempted",
+                    "aborted": "SET_TURN_FRAME",
                 },
             )
             smach.StateMachine.add(
@@ -190,4 +287,37 @@ class SauvcPrequalState(smach.StateMachine):
                     "preempted": "preempted",
                     "aborted": "aborted",
                 },
+            )
+
+
+class GripperTestState(smach.StateMachine):
+    def __init__(self, wait=3.0):
+        super().__init__(outcomes=["succeeded", "preempted", "aborted"])
+
+        with self:
+            # Lets the gripper topic connect, so the first command is not lost.
+            smach.StateMachine.add(
+                "WAIT_CONNECTION",
+                DelayState(delay_time=2.0),
+                transitions={"succeeded": "OPEN_GRIPPER"},
+            )
+            smach.StateMachine.add(
+                "OPEN_GRIPPER",
+                GripperAngleOpenState(),
+                transitions={"succeeded": "WAIT_OPEN"},
+            )
+            smach.StateMachine.add(
+                "WAIT_OPEN",
+                DelayState(delay_time=wait),
+                transitions={"succeeded": "CLOSE_GRIPPER"},
+            )
+            smach.StateMachine.add(
+                "CLOSE_GRIPPER",
+                GripperAngleCloseState(),
+                transitions={"succeeded": "WAIT_CLOSE"},
+            )
+            smach.StateMachine.add(
+                "WAIT_CLOSE",
+                DelayState(delay_time=wait),
+                transitions={"succeeded": "succeeded"},
             )

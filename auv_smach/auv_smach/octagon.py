@@ -37,7 +37,7 @@ class GripperAngleOpenState(smach.State):
         self.pub = get_node().create_publisher(
             UInt16, "actuators/gripper1/set_angle", 1
         )
-        self.angle_value = 2300
+        self.angle_value = 1700
 
     def execute(self, userdata) -> str:
         try:
@@ -68,7 +68,7 @@ class GripperAngleCloseState(smach.State):
         self.pub = get_node().create_publisher(
             UInt16, "actuators/gripper1/set_angle", 1
         )
-        self.angle_value = 1050
+        self.angle_value = 1450
 
     def execute(self, userdata) -> str:
         try:
